@@ -21,8 +21,11 @@ Runbook complet : **frontend Next.js sur electromaniak.com**, back-office **Word
    - **Connect with GitHub** → dépôt `electromaniak`, branche `main`
    - Framework : **Next.js**
    - Version Node : **20** ou **22**
-   - Build : `npm run build` (le script copie déjà static + public dans le standalone)
-   - Démarrage : `npm start` (lance `node .next/standalone/server.js`)
+   - Build : `npm run build` (copie static + public dans le standalone)
+   - Démarrage : `npm start` — pousse automatiquement le schéma Prisma
+     (`prisma db push`) puis lance `node .next/standalone/server.js`.
+     La base SQLite et ses tables sont donc créées au premier démarrage,
+     sans intervention manuelle.
 
 ### A.2 — Variables d'environnement (hPanel → Web App → Variables)
 
@@ -79,7 +82,10 @@ Kit complet : `electromaniak-kit-woocommerce.zip` (CSV + 38 photos + textes lég
 ## Notes techniques
 
 - `output: "standalone"` — le build produit `.next/standalone/server.js` (Node ≥ 20.9).
-- `postinstall` lance `prisma generate` — nécessaire à l'installation sur le serveur.
+- `postinstall` lance `prisma generate` ; `npm start` pousse le schéma SQLite
+  (`prisma db push --skip-generate`) avant de démarrer le serveur.
+- Build de production **validé** : compilation 12 s, pages statiques 6/6, commande
+  test POST /api/orders persistée avec succès (numéro `EM-XXXXXX`).
 - Aucun secret dans le dépôt : `.env` ignoré, tout passe par les variables d'environnement Hostinger.
 - Clé publique SSH (référence, accès console) :
   `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJV/LedzMGOMoKQiRNZcokpb9DcgmljYCwL+V2uN7VPY glm-deploy@electromaniak.com`
