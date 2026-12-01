@@ -1,0 +1,29 @@
+// Schéma ElectroManiak Gaming — commandes (paiement : RIB ou carte Stripe)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id         String   @id @default(cuid())
+  number     String   @unique
+  customerName    String
+  customerEmail   String
+  customerPhone   String  @default("")
+  address         String
+  zip             String
+  city            String
+  country         String
+  notes           String  @default("")
+  paymentMethod   String  @default("rib")
+  itemsJson       String
+  totalCents      Int
+  status          String  @default("nouvelle")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

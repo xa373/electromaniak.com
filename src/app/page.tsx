@@ -1,0 +1,169 @@
+import { Header } from "@/components/site/Header";
+import { Rails } from "@/components/site/Rails";
+import { Hero } from "@/components/site/Hero";
+import { GoldMarquee } from "@/components/site/GoldMarquee";
+import { ProductSection } from "@/components/site/ProductSection";
+import { Accessories } from "@/components/site/Accessories";
+import { Carousel3D } from "@/components/site/Carousel3D";
+import { Advantages } from "@/components/site/Advantages";
+import { Reviews } from "@/components/site/Reviews";
+import { Magazine } from "@/components/site/Magazine";
+import { Faq } from "@/components/site/Faq";
+import { Footer } from "@/components/site/Footer";
+import { WhatsAppFab } from "@/components/site/WhatsAppFab";
+import { ProductDialog } from "@/components/site/ProductDialog";
+import { CartSheet } from "@/components/site/CartSheet";
+import { CheckoutDialog } from "@/components/site/CheckoutDialog";
+import { products, sections } from "@/data/products";
+import { faq } from "@/data/content";
+import { articles } from "@/data/magazine";
+import { site } from "@/data/site";
+
+/** JSON-LD : Organization (sans adresse inventée) + Product + FAQPage + Blog. */
+function JsonLd() {
+  const organization = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: site.brand,
+    url: site.domain,
+    email: site.email,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      telephone: "+41 75 341 43 20",
+      availableLanguage: ["fr", "de", "en"],
+    },
+    slogan: site.tagline,
+  };
+
+  const productList = {
+    "@context": "https://schema.org",
+    "@graph": products.map((p) => ({
+      "@type": "Product",
+      name: p.name,
+      description: p.shortDescription,
+      keywords: p.keywords.join(", "),
+      category: p.category,
+      brand: { "@type": "Brand", name: "ElectroManiak Gaming" },
+      offers: {
+        "@type": "Offer",
+        price: (p.priceCents / 100).toFixed(2),
+        priceCurrency: "CHF",
+        availability:
+          p.stock > 0
+            ? "https://schema.org/InStock"
+            : "https://schema.org/PreOrder",
+        areaServed: ["CH", "FR", "BE", "LU"],
+      },
+      additionalProperty: p.variants.map((v) => ({
+        "@type": "PropertyValue",
+        name: "Finition/configuration",
+        value: v.name,
+        color: v.hex,
+      })),
+    })),
+  };
+
+  const faqPage = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  };
+
+  /** Blog du Magazine — SEO éditorial (actualités, guides, astuces). */
+  const blog = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Magazine ElectroManiak Gaming",
+    url: `${site.domain}/#magazine`,
+    publisher: {
+      "@type": "Organization",
+      name: site.brand,
+    },
+    blogPost: articles.map((a) => ({
+      "@type": "BlogPosting",
+      headline: a.title,
+      description: a.excerpt,
+      datePublished: a.dateIso,
+      keywords: a.keywords.join(", "),
+      articleSection: a.category,
+      image: `${site.domain}${a.cover}`,
+      author: { "@type": "Organization", name: site.brand },
+      url: `${site.domain}/#magazine`,
+    })),
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productList) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPage) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blog) }}
+      />
+    </>
+  );
+}
+
+export default function Home() {
+  return (
+    <div className="flex min-h-svh flex-col lg:pl-14 lg:pr-10">
+      <JsonLd />
+      <Rails />
+      <Header />
+
+      <main className="flex-1">
+        {/* S1 — Héros (touche le haut de page, passe sous le header fixe) */}
+        <Hero />
+
+        {/* Bandeau or défilant */}
+        <GoldMarquee />
+
+        {/* S2–S9 — Sections produit (pilotées par src/data/products.ts) */}
+        {sections.map((section) => (
+          <ProductSection key={section.id} section={section} />
+        ))}
+
+        {/* S8 — Accessoires (écrans, souris, claviers, casques, tablettes) */}
+        <Accessories />
+
+        {/* S10 — Carrousel 3D */}
+        <Carousel3D />
+
+        {/* S11 — Avantages */}
+        <Advantages />
+
+        {/* S12 — Avis clients */}
+        <Reviews />
+
+        {/* S9 — Magazine : guides, astuces, entretien (blog SEO) */}
+        <Magazine />
+
+        {/* S13 — FAQ */}
+        <Faq />
+      </main>
+
+      <Footer />
+
+      {/* Widgets flottants & overlays */}
+      <WhatsAppFab />
+      <ProductDialog />
+      <CartSheet />
+      <CheckoutDialog />
+    </div>
+  );
+}

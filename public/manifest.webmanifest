@@ -1,0 +1,18 @@
+{
+  "name": "ElectroManiak — Façonnez le futur du jeu",
+  "short_name": "ElectroManiak",
+  "description": "Cockpits gaming, bureaux e-sport à PC intégré et meubles gaming. Showroom à Lausanne.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

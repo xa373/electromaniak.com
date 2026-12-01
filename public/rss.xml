@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>ElectroManiak — Magazine</title>
+    <link>https://electromaniak.com/</link>
+    <description>Actualités gaming : cockpits, bureaux e-sport à PC intégré et meubles gaming signés ElectroManiak.</description>
+    <language>fr</language>
+    <item>
+      <title>Nouveau : le cockpit IMPERATOR zéro gravité</title>
+      <link>https://electromaniak.com/#vedette</link>
+      <guid isPermaLink="false">cockpit-imperator-zero-gravite</guid>
+      <pubDate>Mon, 18 Aug 2025 09:00:00 +0200</pubDate>
+      <description>Massage thermique, support triple écran et éclairage RVB. Dès 2'790 CHF, livraison offerte et installée chez vous.</description>
+    </item>
+    <item>
+      <title>Bureaux PC intégrés : la machine vit dans le bureau</title>
+      <link>https://electromaniak.com/#bureau-rgb</link>
+      <guid isPermaLink="false">bureaux-pc-integres</guid>
+      <pubDate>Mon, 18 Aug 2025 09:00:00 +0200</pubDate>
+      <description>Bureau RGB deux-en-un, tiroir transparent et table e-sport au watercooling visible — dès 690 CHF, 4 tailles disponibles.</description>
+    </item>
+  </channel>
+</rss>

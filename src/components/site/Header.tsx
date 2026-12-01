@@ -1,0 +1,381 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ChevronDown, Globe, Menu, Search, ShoppingCart } from "lucide-react";
+import { toast } from "sonner";
+import { Logo } from "./Logo";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { useCart, cartCount } from "@/store/cart";
+import { useUi } from "@/store/ui";
+import { useMounted } from "@/hooks/use-mounted";
+import { products } from "@/data/products";
+import { languages, site } from "@/data/site";
+import { formatChf } from "@/lib/format";
+import { ProductImage } from "./ProductImage";
+
+const NAV_LINKS = [
+  { label: "Vedette", href: "#vedette" },
+  { label: "Boutique", href: "#boutique" },
+  { label: "Accessoires", href: "#accessoires" },
+  { label: "Avis", href: "#avis" },
+  { label: "Magazine", href: "#magazine" },
+  { label: "FAQ", href: "#faq" },
+] as const;
+
+const PROMO_DEADLINE_KEY = "electromaniak-promo-deadline";
+const PROMO_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+/** Compte à rebours 48 h, persisté en localStorage (reprise au rechargement). */
+function useCountdown48h(): string {
+  const [label, setLabel] = useState("");
+
+  useEffect(() => {
+    let deadline = Number(window.localStorage.getItem(PROMO_DEADLINE_KEY) || 0);
+    if (!deadline || deadline <= Date.now()) {
+      deadline = Date.now() + PROMO_WINDOW_MS;
+      window.localStorage.setItem(PROMO_DEADLINE_KEY, String(deadline));
+    }
+    const update = () => {
+      const left = Math.max(0, deadline - Date.now());
+      const d = Math.floor(left / 86_400_000);
+      const h = Math.floor((left % 86_400_000) / 3_600_000);
+      const m = Math.floor((left % 3_600_000) / 60_000);
+      const s = Math.floor((left % 60_000) / 1000);
+      setLabel(`${d}j ${h}h ${m}min ${s}s`);
+    };
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return label;
+}
+
+function SearchDialog() {
+  const setSearchOpen = useUi((s) => s.setSearchOpen);
+  const openProduct = useUi((s) => s.openProduct);
+  const [query, setQuery] = useState("");
+
+  const results = query.trim().length > 1
+    ? products.filter((p) => {
+        const hay = [p.name, p.shortDescription, ...p.keywords]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(query.trim().toLowerCase());
+      })
+    : [];
+
+  return (
+    <Dialog onOpenChange={setSearchOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Rechercher un produit"
+          className="text-arena/70 hover:bg-arena/5 hover:text-neon-dark"
+        >
+          <Search className="h-5 w-5" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        aria-describedby={undefined}
+        className="bg-popover sm:max-w-lg"
+      >
+        <DialogHeader>
+          <DialogTitle className="text-arena">Rechercher un produit</DialogTitle>
+        </DialogHeader>
+        <Input
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cockpit, bureau, meuble gaming…"
+          aria-label="Votre recherche"
+          className="border-arena/20 focus-visible:ring-neon"
+        />
+        <div className="max-h-80 space-y-1 overflow-y-auto" role="listbox" aria-label="Résultats">
+          {results.length === 0 && query.trim().length > 1 && (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Aucun produit ne correspond à « {query} ».
+            </p>
+          )}
+          {results.map((p) => (
+            <button
+              key={p.slug}
+              type="button"
+              role="option"
+              aria-selected={false}
+              onClick={() => {
+                openProduct(p.slug);
+                setSearchOpen(false);
+              }}
+              className="flex w-full items-center gap-3 rounded-xl border border-transparent p-2 text-left transition-colors hover:border-neon/40 hover:bg-steel/60"
+            >
+              <ProductImage
+                src={p.variants[0]?.image}
+                hex={p.variants[0]?.hex}
+                label={p.name}
+                alt={p.name}
+                size="sm"
+                className="h-14 w-14 shrink-0 rounded-lg bg-steel"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-arena">
+                  {p.name}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {p.variants.map((v) => v.name).join(" · ")}
+                </span>
+              </span>
+              <span className="text-sm font-semibold text-neon-dark">
+                {formatChf(p.priceCents)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function LanguageMenu({ compact = false }: { compact?: boolean }) {
+  const [current, setCurrent] = useState<string>(languages[0].cc);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size={compact ? "sm" : "sm"}
+          aria-label="Choisir la langue de l'interface"
+          className="gap-1.5 px-2 text-arena/70 hover:bg-arena/5 hover:text-neon-dark"
+        >
+          <Globe className="h-4 w-4" />
+          <span className="text-xs font-semibold tracking-wide">{current}</span>
+          <ChevronDown className="h-3 w-3 opacity-70" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="border-neon/30">
+        {languages.map((l) => (
+          <DropdownMenuItem
+            key={l.code}
+            onClick={() => {
+              setCurrent(l.cc);
+              document.documentElement.lang = l.code;
+              toast.success(`Langue : ${l.label}`, {
+                description: "La traduction complète arrive prochainement.",
+              });
+            }}
+            className="gap-2"
+          >
+            <span className="w-7 text-xs font-bold text-neon-dark">{l.cc}</span>
+            <span>{l.label}</span>
+            {current === l.cc && (
+              <span className="ml-auto h-1.5 w-1.5 rounded-full bg-neon" aria-hidden="true" />
+            )}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function Header() {
+  const scrolled = useScrolled(24);
+  const countdown = useCountdown48h();
+  const mounted = useMounted();
+  const lines = useCart((s) => s.lines);
+  const setCartOpen = useUi((s) => s.setCartOpen);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const count = mounted ? cartCount(lines) : 0;
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50">
+      {/* Bandeau promo — se replie au défilement */}
+      <div
+        className={`overflow-hidden transition-all duration-300 ${
+          scrolled ? "max-h-0" : "max-h-9"
+        }`}
+        aria-hidden={scrolled}
+      >
+        <div className="flex h-9 items-center justify-center gap-2 bg-gradient-to-r from-neon-dark via-neon to-neon-dark px-4 text-arena">
+          <p className="truncate text-[11px] font-medium tracking-wide md:text-xs">
+            <span className="font-semibold">
+              Fin de l'offre dans {countdown || "…"}
+            </span>
+            <span className="mx-2 opacity-60" aria-hidden="true">
+              ·
+            </span>
+            Cockpit IMPERATOR : 6'990 CHF — plus que 1 en stock
+            <span className="mx-2 hidden opacity-60 md:inline" aria-hidden="true">
+              ·
+            </span>
+            <span className="hidden md:inline">
+              IMPERATOR : -16 % aujourd'hui — 6'990 CHF au lieu de 8'290 CHF
+            </span>
+          </p>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <nav
+        aria-label="Navigation principale"
+        className={`transition-colors duration-300 ${
+          scrolled
+            ? "border-b border-arena/10 bg-white/95 backdrop-blur-md"
+            : "border-b border-transparent bg-transparent"
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:pl-[72px] lg:pr-[60px]">
+          <Link
+            href="#accueil"
+            aria-label="ElectroManiak — retour en haut de page"
+            className="shrink-0"
+          >
+            <Logo tone="dark" />
+          </Link>
+
+          {/* Liens centre */}
+          <ul className="mx-auto hidden items-center gap-1 lg:flex">
+            {NAV_LINKS.map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-arena/75 transition-colors hover:bg-arena/5 hover:text-neon-dark"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {/* Actions droite */}
+          <div className="ml-auto flex items-center gap-1 lg:ml-0">
+            <SearchDialog />
+
+            <div className="hidden sm:block">
+              <LanguageMenu />
+            </div>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setCartOpen(true)}
+              aria-label={`Ouvrir le panier (${count} article${count > 1 ? "s" : ""})`}
+              className="relative text-arena/70 hover:bg-arena/5 hover:text-neon-dark"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {mounted && count > 0 && (
+                <span
+                  className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-neon px-1 text-[11px] font-bold text-arena"
+                  aria-hidden="true"
+                >
+                  {count}
+                </span>
+              )}
+            </Button>
+
+            <a
+              href="#boutique"
+              className="hidden min-h-[44px] items-center rounded-xl bg-neon px-5 py-2.5 text-sm font-semibold text-arena transition-colors hover:bg-neon-soft md:inline-flex"
+            >
+              Boutique
+            </a>
+
+            {/* Hamburger mobile */}
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Ouvrir le menu"
+                  className="text-arena/70 hover:bg-arena/5 hover:text-neon-dark lg:hidden"
+                >
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="flex h-full w-[86vw] max-w-sm flex-col border-l border-arena/10 bg-white"
+              >
+                <SheetHeader className="border-b border-arena/10 pb-4 text-left">
+                  <SheetTitle asChild>
+                    <div>
+                      <Logo tone="dark" />
+                    </div>
+                  </SheetTitle>
+                </SheetHeader>
+                <nav aria-label="Menu mobile" className="mt-2 flex-1 overflow-y-auto">
+                  <ul className="space-y-1 p-2">
+                    {NAV_LINKS.map((l) => (
+                      <li key={l.label}>
+                        <a
+                          href={l.href}
+                          onClick={() => setMobileOpen(false)}
+                          className="flex min-h-[44px] items-center rounded-xl px-4 text-base font-medium text-arena/85 transition-colors hover:bg-arena/5 hover:text-neon-dark"
+                        >
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                <div className="space-y-3 border-t border-arena/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                  <LanguageMenu compact />
+                  <a
+                    href="#boutique"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-[44px] items-center justify-center rounded-xl bg-neon px-5 py-2.5 text-sm font-semibold text-arena transition-colors hover:bg-neon-soft"
+                  >
+                    Boutique
+                  </a>
+                  <a
+                    href={site.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-whatsapp/50 px-5 py-2.5 text-sm font-semibold text-whatsapp-text transition-colors hover:bg-whatsapp/10"
+                  >
+                    Nous écrire sur WhatsApp
+                  </a>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+/** Hook scroll partagé (>24px). */
+function useScrolled(threshold: number): boolean {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > threshold);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [threshold]);
+  return scrolled;
+}
