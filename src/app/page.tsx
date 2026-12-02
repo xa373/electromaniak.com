@@ -14,6 +14,7 @@ import { WhatsAppFab } from "@/components/site/WhatsAppFab";
 import { ProductDialog } from "@/components/site/ProductDialog";
 import { CartSheet } from "@/components/site/CartSheet";
 import { CheckoutDialog } from "@/components/site/CheckoutDialog";
+import { PaymentResult } from "@/components/site/PaymentResult";
 import { products, sections } from "@/data/products";
 import { faq } from "@/data/content";
 import { articles } from "@/data/magazine";
@@ -38,30 +39,38 @@ function JsonLd() {
 
   const productList = {
     "@context": "https://schema.org",
-    "@graph": products.map((p) => ({
-      "@type": "Product",
-      name: p.name,
-      description: p.shortDescription,
-      keywords: p.keywords.join(", "),
-      category: p.category,
-      brand: { "@type": "Brand", name: "ElectroManiak Gaming" },
-      offers: {
-        "@type": "Offer",
-        price: (p.priceCents / 100).toFixed(2),
-        priceCurrency: "CHF",
-        availability:
-          p.stock > 0
-            ? "https://schema.org/InStock"
-            : "https://schema.org/PreOrder",
-        areaServed: ["CH", "FR", "BE", "LU"],
-      },
-      additionalProperty: p.variants.map((v) => ({
-        "@type": "PropertyValue",
-        name: "Finition/configuration",
-        value: v.name,
-        color: v.hex,
-      })),
-    })),
+    "@graph": products.map((p) => {
+      const image = p.images[0] ?? p.variants.find((v) => v.image)?.image;
+      return {
+        "@type": "Product",
+        name: p.name,
+        description: p.shortDescription,
+        keywords: p.keywords.join(", "),
+        category: p.category,
+        sku: p.slug, // même SKU que WooCommerce — cohérence catalogue/commandes
+        ...(image ? { image: `${site.domain}${image}` } : {}),
+        url: `${site.domain}/#boutique`,
+        brand: { "@type": "Brand", name: "ElectroManiak Gaming" },
+        offers: {
+          "@type": "Offer",
+          url: `${site.domain}/#boutique`,
+          price: (p.priceCents / 100).toFixed(2),
+          priceCurrency: "CHF",
+          itemCondition: "https://schema.org/NewCondition",
+          availability:
+            p.stock > 0
+              ? "https://schema.org/InStock"
+              : "https://schema.org/PreOrder",
+          areaServed: ["CH", "FR", "BE", "LU"],
+        },
+        additionalProperty: p.variants.map((v) => ({
+          "@type": "PropertyValue",
+          name: "Finition/configuration",
+          value: v.name,
+          color: v.hex,
+        })),
+      };
+    }),
   };
 
   const faqPage = {
@@ -164,6 +173,9 @@ export default function Home() {
       <ProductDialog />
       <CartSheet />
       <CheckoutDialog />
+
+      {/* Retour Stripe Checkout : vérification paiement + toasts + analytics */}
+      <PaymentResult />
     </div>
   );
 }

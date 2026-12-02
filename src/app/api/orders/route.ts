@@ -2,18 +2,24 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { pushOrderToWooCommerce } from "@/lib/woo";
+import { createCheckoutSession, stripeConfigured } from "@/lib/stripe";
+import { productsBySlug } from "@/data/products";
 
 /**
  * POST /api/orders — enregistre une commande avec son mode de paiement
  * (« rib » = virement bancaire, « carte » = carte bancaire via Stripe).
  * Aucune donnée bancaire ne transite ici — uniquement le mode choisi.
- * Confirmation par e-mail sous 24 h + bouton WhatsApp pré-rempli côté client.
  *
  * Double enregistrement :
  *   1. base locale SQLite (source de vérité, numéro EM-XXXXXX),
  *   2. back-office WooCommerce wp.electromaniak.com via REST API
  *      (best-effort : si l'API est absente/injoignable, la commande
  *      reste valable et wooSynced=false est renvoyé).
+ *
+ * Paiement carte : création d'une session Stripe Checkout — le client est
+ * redirigé vers la page hébergée par Stripe (aucune donnée de carte ne
+ * touche ce serveur). Les prix sont TOUJOURS recalculés depuis le
+ * catalogue serveur — ceux envoyés par le client ne sont jamais cru.
  */
 
 const itemSchema = z.object({
@@ -50,6 +56,17 @@ function generateOrderNumber(): string {
   return `EM-${code}`;
 }
 
+/** Total attendu, recalculé uniquement depuis le catalogue serveur. */
+function expectedTotalCents(items: Array<{ slug: string; qty: number }>): number | null {
+  let total = 0;
+  for (const item of items) {
+    const product = productsBySlug[item.slug];
+    if (!product) return null; // slug inconnu → refus
+    total += product.priceCents * item.qty;
+  }
+  return total;
+}
+
 export async function POST(request: Request) {
   try {
     const json = await request.json();
@@ -63,6 +80,21 @@ export async function POST(request: Request) {
     }
 
     const { customer, items, totalCents, paymentMethod } = parsed.data;
+
+    // Anti-fraude : le panier serveur fait foi (slugs + prix du catalogue)
+    const expected = expectedTotalCents(items);
+    if (expected === null) {
+      return NextResponse.json(
+        { ok: false, error: "Article inconnu au catalogue." },
+        { status: 400 }
+      );
+    }
+    if (expected !== totalCents) {
+      return NextResponse.json(
+        { ok: false, error: "Total incohérent — veuillez réessayer." },
+        { status: 400 }
+      );
+    }
 
     // Numéro unique (vérifie les collisions)
     let orderNumber = generateOrderNumber();
@@ -87,7 +119,7 @@ export async function POST(request: Request) {
         notes: customer.notes,
         paymentMethod,
         itemsJson: JSON.stringify(items),
-        totalCents,
+        totalCents: expected, // total validé serveur
       },
     });
 
@@ -96,17 +128,43 @@ export async function POST(request: Request) {
       orderNumber: order.number,
       customer,
       items,
-      totalCents,
+      totalCents: expected,
       paymentMethod,
     });
     if (!woo.ok) {
       console.warn(`[orders] ${order.number} non synchronisée WooCommerce: ${woo.error}`);
     }
 
+    // Paiement carte → session Stripe Checkout (redirection hébergée Stripe)
+    let checkoutUrl: string | null = null;
+    let cardFlow: "stripe" | "lien-manuel" = "lien-manuel";
+    if (paymentMethod === "carte") {
+      if (stripeConfigured()) {
+        const session = await createCheckoutSession({
+          orderNumber: order.number,
+          email: customer.email,
+          lines: items.map((it) => ({
+            slug: it.slug,
+            name: it.name,
+            variantName: it.variantName,
+            qty: it.qty,
+          })),
+        });
+        if (session.url) {
+          checkoutUrl = session.url;
+          cardFlow = "stripe";
+        } else {
+          console.warn(`[orders] ${order.number} session Stripe: ${session.error}`);
+        }
+      }
+    }
+
     return NextResponse.json({
       ok: true,
       orderNumber: order.number,
       wooSynced: woo.ok,
+      checkoutUrl,
+      cardFlow,
     });
   } catch (error) {
     console.error("[POST /api/orders]", error);

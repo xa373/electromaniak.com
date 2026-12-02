@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -41,15 +42,6 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   alternates: {
     canonical: "/",
-    languages: {
-      fr: "/",
-      de: "/",
-      en: "/",
-      it: "/",
-      es: "/",
-      nl: "/",
-      pt: "/",
-    },
   },
   openGraph: {
     type: "website",
@@ -77,11 +69,37 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/**
+ * Google Tag Manager — balise fournie par le client (GTM-TCW67VNH),
+ * installée telle quelle : init dataLayer, gtag('js'), chargement async
+ * de gtm.js. Positionnée en tête de body — l'équivalent Next.js de
+ * « juste après <head> » (Script afterInteractive est injecté dans le head).
+ */
+const GTM_ID = "GTM-TCW67VNH";
+
+const gtmInline = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+(function(){
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtm.js?id=${GTM_ID}';
+  document.head.appendChild(s);
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" suppressHydrationWarning className={poppins.variable}>
+      <head>
+        {/* Balise Google GTM — copiée après <head> comme demandé */}
+        <Script id="gtm-electromaniak" strategy="afterInteractive">
+          {gtmInline}
+        </Script>
+      </head>
       <body className="antialiased bg-white text-foreground">
         {children}
         <Toaster

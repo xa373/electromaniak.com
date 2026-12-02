@@ -1,13 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  BadgeCheck,
-  CreditCard,
-  Landmark,
-  Loader2,
-  Lock,
-} from "lucide-react";
+import { BadgeCheck, CreditCard, Landmark, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -34,43 +28,26 @@ import { WhatsAppGlyph } from "./Footer";
 const COUNTRIES = ["Suisse", "France", "Belgique", "Luxembourg"];
 
 type PaymentMethod = "rib" | "carte";
+type CardFlow = "stripe" | "lien-manuel";
 
 interface OrderResponse {
   ok: boolean;
   orderNumber?: string;
+  checkoutUrl?: string | null;
+  cardFlow?: CardFlow;
   error?: string;
-}
-
-/* Formatage des champs carte — saisie propre, sans envoi au serveur */
-const formatCardNumber = (v: string) =>
-  v
-    .replace(/\D/g, "")
-    .slice(0, 16)
-    .replace(/(\d{4})(?=\d)/g, "$1 ")
-    .trimEnd();
-
-const formatExpiry = (v: string) => {
-  const digits = v.replace(/\D/g, "").slice(0, 4);
-  return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-};
-
-const formatCvc = (v: string) => v.replace(/\D/g, "").slice(0, 4);
-
-/** Marque détectée d'après le préfixe (Visa / Mastercard / Amex). */
-function cardBrand(number: string): string | null {
-  const digits = number.replace(/\s/g, "");
-  if (/^4/.test(digits)) return "Visa";
-  if (/^(5[1-5]|2[2-7])/.test(digits)) return "Mastercard";
-  if (/^3[47]/.test(digits)) return "American Express";
-  return null;
 }
 
 /**
  * Checkout — Dialog « Finaliser la commande » avec choix du paiement :
  *  1. Virement bancaire (RIB communiqué à la confirmation)
- *  2. Carte bancaire — Stripe (formulaire carte, traitement sécurisé)
- * POST /api/orders → numéro de commande, bouton WhatsApp pré-rempli,
- * panier vidé. Aucune donnée bancaire n'est transmise ni stockée.
+ *  2. Carte bancaire — redirection vers la page de paiement Stripe
+ *     Checkout (hébergée par Stripe : aucune donnée de carte ne touche
+ *     ce site, le formulaire de saisie carte est volontairement absent).
+ * POST /api/orders → numéro EM-XXXXXX + URL Stripe → retour ?order=…
+ * &session_id=… vérifié par /api/orders/verify.
+ * Événement GA4 « purchase » (dataLayer GTM) uniquement sur transaction
+ * réelle : virement confirmé à la création, carte au paiement vérifié.
  */
 export function CheckoutDialog() {
   const open = useUi((s) => s.checkoutOpen);
@@ -79,10 +56,11 @@ export function CheckoutDialog() {
   const clear = useCart((s) => s.clear);
 
   const [sending, setSending] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [sentMethod, setSentMethod] = useState<PaymentMethod>("carte");
+  const [sentFlow, setSentFlow] = useState<CardFlow>("lien-manuel");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("carte");
-  const [card, setCard] = useState({ number: "", expiry: "", cvc: "" });
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -96,7 +74,6 @@ export function CheckoutDialog() {
 
   const computed = computeLines(lines);
   const total = cartTotalCents(computed);
-  const brand = cardBrand(card.number);
 
   // Réinitialise l'état de succès à la fermeture
   useEffect(() => {
@@ -109,6 +86,32 @@ export function CheckoutDialog() {
   const set = (key: keyof typeof form) => (value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
 
+  /** Événement GA4 purchase — uniquement données réelles de la commande. */
+  const pushPurchase = (num: string, cents: number, method: PaymentMethod) => {
+    try {
+      const w = window as unknown as { dataLayer?: unknown[] };
+      w.dataLayer = w.dataLayer ?? [];
+      w.dataLayer.push({
+        event: "purchase",
+        ecommerce: {
+          transaction_id: num,
+          currency: "CHF",
+          value: Number((cents / 100).toFixed(2)),
+          payment_method: method === "carte" ? "Carte bancaire" : "Virement bancaire",
+          items: computed.map((l) => ({
+            item_id: l.slug,
+            item_name: l.product.name,
+            item_variant: l.variantName,
+            quantity: l.qty,
+            price: Number((l.unitPriceCents / 100).toFixed(2)),
+          })),
+        },
+      });
+    } catch {
+      /* analytics jamais bloquant */
+    }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (computed.length === 0) {
@@ -117,17 +120,6 @@ export function CheckoutDialog() {
     }
     if (!form.name || !form.email || !form.address || !form.zip || !form.city) {
       toast.error("Merci de remplir tous les champs obligatoires.");
-      return;
-    }
-    if (
-      paymentMethod === "carte" &&
-      (card.number.replace(/\s/g, "").length < 15 ||
-        !/^\d{2}\/\d{2}$/.test(card.expiry) ||
-        card.cvc.length < 3)
-    ) {
-      toast.error("Vérifiez les informations de votre carte.", {
-        description: "Numéro complet, date d'expiration (MM/AA) et CVC requis.",
-      });
       return;
     }
     setSending(true);
@@ -162,12 +154,23 @@ export function CheckoutDialog() {
       if (!res.ok || !data.ok || !data.orderNumber) {
         throw new Error(data.error ?? "Erreur inconnue");
       }
+
+      // Carte + Stripe configuré → redirection vers la page de paiement hébergée
+      if (data.cardFlow === "stripe" && data.checkoutUrl) {
+        setRedirecting(true);
+        window.location.assign(data.checkoutUrl);
+        return; // navigation en cours — l'état succès est géré au retour
+      }
+
+      // Sinon : commande enregistrée, encaissement différé explicite
       setSentMethod(paymentMethod);
+      setSentFlow(data.cardFlow ?? "lien-manuel");
       setOrderNumber(data.orderNumber);
-      // Les données carte ne sont jamais conservées ni transmises
-      setCard({ number: "", expiry: "", cvc: "" });
       clear();
-      toast.success("Commande envoyée !");
+      if (paymentMethod === "rib") {
+        pushPurchase(data.orderNumber, total, "rib");
+      }
+      toast.success("Commande enregistrée !");
     } catch (err) {
       toast.error("Impossible d'enregistrer la commande", {
         description: err instanceof Error ? err.message : undefined,
@@ -197,7 +200,19 @@ export function CheckoutDialog() {
           </p>
         </DialogHeader>
 
-        {orderNumber ? (
+        {redirecting ? (
+          /* ——— Redirection Stripe en cours ——— */
+          <div className="flex flex-col items-center gap-4 py-10 text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-neon-dark" aria-hidden="true" />
+            <h3 className="text-lg font-bold text-arena">
+              Redirection vers le paiement sécurisé Stripe…
+            </h3>
+            <p className="max-w-sm text-sm text-muted-foreground">
+              Ne fermez pas cette fenêtre — vous reviendrez automatiquement
+              sur electromaniak.com après le paiement.
+            </p>
+          </div>
+        ) : orderNumber ? (
           /* ——— État succès ——— */
           <div className="flex flex-col items-center gap-4 py-6 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-neon/15">
@@ -212,7 +227,7 @@ export function CheckoutDialog() {
             </p>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               {sentMethod === "carte"
-                ? "Le paiement par carte est traité de façon sécurisée via Stripe — la confirmation arrive sous 24 h à votre e-mail."
+                ? "Un lien de paiement Stripe sécurisé vous sera envoyé sous 24 h par e-mail et WhatsApp — il vous suffira de cliquer pour payer par carte."
                 : "Notre RIB (virement bancaire) vous est envoyé sous 24 h par e-mail et sur WhatsApp — la préparation démarre dès réception du virement."}
             </p>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -385,7 +400,7 @@ export function CheckoutDialog() {
                   </span>
                 </label>
 
-                {/* 2 — Carte bancaire via Stripe */}
+                {/* 2 — Carte bancaire via Stripe Checkout */}
                 <label
                   className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
                     paymentMethod === "carte"
@@ -406,7 +421,12 @@ export function CheckoutDialog() {
                       <CreditCard className="h-4 w-4 text-neon-dark" aria-hidden="true" />
                       2 — Carte bancaire (Stripe)
                     </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                      Après validation, redirection vers la page de paiement
+                      sécurisée Stripe — aucune donnée bancaire ne transite par
+                      ce site.
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       {["Visa", "Mastercard", "Amex"].map((b) => (
                         <span
                           key={b}
@@ -422,67 +442,6 @@ export function CheckoutDialog() {
                   </span>
                 </label>
               </div>
-
-              {/* Formulaire carte — uniquement si « Carte » */}
-              {paymentMethod === "carte" && (
-                <div className="mt-3 space-y-3 rounded-lg bg-steel/50 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="co-card-number" className="text-xs">
-                      Numéro de carte
-                    </Label>
-                    {brand && (
-                      <span className="text-[11px] font-semibold text-neon-dark">
-                        {brand}
-                      </span>
-                    )}
-                  </div>
-                  <Input
-                    id="co-card-number"
-                    inputMode="numeric"
-                    autoComplete="cc-number"
-                    value={card.number}
-                    onChange={(e) =>
-                      setCard((c) => ({ ...c, number: formatCardNumber(e.target.value) }))
-                    }
-                    placeholder="4242 4242 4242 4242"
-                    className="border-arena/20 bg-white font-mono focus-visible:ring-neon"
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="co-card-expiry" className="text-xs">
-                        Expiration
-                      </Label>
-                      <Input
-                        id="co-card-expiry"
-                        inputMode="numeric"
-                        autoComplete="cc-exp"
-                        value={card.expiry}
-                        onChange={(e) =>
-                          setCard((c) => ({ ...c, expiry: formatExpiry(e.target.value) }))
-                        }
-                        placeholder="MM/AA"
-                        className="border-arena/20 bg-white font-mono focus-visible:ring-neon"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="co-card-cvc" className="text-xs">
-                        CVC
-                      </Label>
-                      <Input
-                        id="co-card-cvc"
-                        inputMode="numeric"
-                        autoComplete="cc-csc"
-                        value={card.cvc}
-                        onChange={(e) =>
-                          setCard((c) => ({ ...c, cvc: formatCvc(e.target.value) }))
-                        }
-                        placeholder="123"
-                        className="border-arena/20 bg-white font-mono focus-visible:ring-neon"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
             </fieldset>
 
             {/* Récapitulatif */}
