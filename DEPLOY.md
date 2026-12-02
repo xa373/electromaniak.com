@@ -45,6 +45,8 @@ WOOCOMMERCE_CONSUMER_KEY=ck_…
 WOOCOMMERCE_CONSUMER_SECRET=cs_…
 ```
 
+> **Synchronisation des commandes** (intégrée depuis le 02/12) : chaque commande EM-XXXXXX validée sur electromaniak.com est enregistrée en SQLite (source de vérité) puis poussée dans WooCommerce via `POST /wp-json/wc/v3/orders` (statut « En attente », meta `em_order_number`, produits résolus par SKU = slug). Best-effort : si l'API est absente ou injoignable, la commande reste valable en local (`wooSynced: false`). Détails : `src/lib/woo.ts`.
+
 ### A.3 — Déploiement
 
 GLM pousse le code → Hostinger clone, installe, build, démarre, redéploie à chaque push. SSL : activer **Forcer HTTPS** sur electromaniak.com.

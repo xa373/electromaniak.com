@@ -1,12 +1,19 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { pushOrderToWooCommerce } from "@/lib/woo";
 
 /**
  * POST /api/orders — enregistre une commande avec son mode de paiement
  * (« rib » = virement bancaire, « carte » = carte bancaire via Stripe).
  * Aucune donnée bancaire ne transite ici — uniquement le mode choisi.
  * Confirmation par e-mail sous 24 h + bouton WhatsApp pré-rempli côté client.
+ *
+ * Double enregistrement :
+ *   1. base locale SQLite (source de vérité, numéro EM-XXXXXX),
+ *   2. back-office WooCommerce wp.electromaniak.com via REST API
+ *      (best-effort : si l'API est absente/injoignable, la commande
+ *      reste valable et wooSynced=false est renvoyé).
  */
 
 const itemSchema = z.object({
@@ -84,9 +91,22 @@ export async function POST(request: Request) {
       },
     });
 
+    // Synchronisation WooCommerce (best-effort, jamais bloquante pour le client)
+    const woo = await pushOrderToWooCommerce({
+      orderNumber: order.number,
+      customer,
+      items,
+      totalCents,
+      paymentMethod,
+    });
+    if (!woo.ok) {
+      console.warn(`[orders] ${order.number} non synchronisée WooCommerce: ${woo.error}`);
+    }
+
     return NextResponse.json({
       ok: true,
       orderNumber: order.number,
+      wooSynced: woo.ok,
     });
   } catch (error) {
     console.error("[POST /api/orders]", error);
