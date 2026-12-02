@@ -1,0 +1,49 @@
+POLITIQUE DE CONFIDENTIALITÉ
+electromaniak.com — Politique de confidentialité — version Novembre 2026
+
+Cette politique décrit les données personnelles collectées sur electromaniak.com, leurs finalités et vos droits. Nous collectons le strict nécessaire pour traiter vos commandes.
+
+1. RESPONSABLE DU TRAITEMENT
+
+ElectroManiak Gaming, exploitant du site electromaniak.com. Contact pour toute question relative aux données : pro@electromaniak.com ou WhatsApp +41 75 341 43 20.
+
+
+2. DONNÉES COLLECTÉES
+
+Formulaire de commande : nom, e-mail, téléphone, adresse complète de livraison et message éventuel — uniquement ce qui est nécessaire à la livraison de votre commande.
+
+Échanges commerciaux : messages envoyés par WhatsApp ou par e-mail (conseil d'achat, suivi, SAV).
+
+Données techniques minimales : celles générées par l'utilisation normale du site (type de navigateur, pages consultées), à des fins de sécurité et de bon fonctionnement.
+
+
+3. FINALITÉS
+
+Vos données servent exclusivement à : traiter et expédier vos commandes ; vous informer du suivi de livraison ; répondre à vos demandes (conseil, compatibilité, SAV, garantie) ; respecter nos obligations comptables et légales. Aucune utilisation publicitaire n'en est faite.
+
+
+4. TRANSMISSION DES DONNÉES
+
+Pour assurer la livraison directe depuis nos entrepôts partenaires (modèle du drop shipping), les informations strictement nécessaires à l'expédition (nom, adresse de livraison, téléphone si le transporteur l'exige) sont transmises au fournisseur partenaire et au transporteur en charge de votre colis. Vos données ne sont ni vendues ni louées à des tiers à d'autres fins.
+
+
+5. COOKIES ET STOCKAGE LOCAL
+
+Le site utilise le stockage local de votre navigateur (localStorage) pour des fonctions pratiques : contenu du panier, langue d'interface et affichage de la promotion en cours (compte à rebours). Ces données restent sur votre appareil, ne sont jamais transmises à des tiers et peuvent être supprimées à tout moment en vidant le cache de votre navigateur. Aucun cookie publicitaire ni traceur de réseau social publicitaire n'est intégré au site.
+
+
+6. DURÉE DE CONSERVATION
+
+Les données de commande sont conservées le temps nécessaire à leur traitement, au suivi de la garantie fournisseur et aux obligations comptables applicables. Sur simple demande, les données hors obligations légales sont supprimées.
+
+
+7. VOS DROITS
+
+Vous disposez d'un droit d'accès, de rectification et de suppression de vos données personnelles, ainsi que d'un droit de opposition pour motif légitime. Pour l'exercer : pro@electromaniak.com ou WhatsApp +41 75 341 43 20. Nous répondons sous 30 jours au plus tard.
+
+
+8. SÉCURITÉ
+
+Le site est servi en HTTPS/TLS. Les accès aux données de commande sont limités aux personnes en charge du traitement des commandes et du support client.
+
+ElectroManiak Gaming — pro@electromaniak.com — +41 75 341 43 20

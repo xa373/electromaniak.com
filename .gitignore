@@ -56,7 +56,8 @@ server.log
 /upload
 /download
 /tool-results
-/public/kit
+/public/kit/images
+/public/kit/*.zip
 /db/*.db
 /agent-ctx
 !.env.example
@@ -68,4 +69,5 @@ server.log
 /examples
 /mini-services
 /Caddyfile
-/scripts
+/scripts/*
+!/scripts/export-kit.ts
