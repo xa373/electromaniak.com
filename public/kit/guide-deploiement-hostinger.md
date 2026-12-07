@@ -23,9 +23,13 @@ NEXT_PUBLIC_SITE_URL=https://electromaniak.com
 WOOCOMMERCE_STORE_URL=https://wp.electromaniak.com
 WOOCOMMERCE_CONSUMER_KEY=ck_xxxxxxxxxxxx
 WOOCOMMERCE_CONSUMER_SECRET=cs_xxxxxxxxxxxx
+STRIPE_SECRET_KEY=sk_live_xxxxxxxxxxxx
 ```
 
-Les deux dernières alimentent la **synchronisation des commandes** : chaque commande EM-XXXXXX est poussée dans WooCommerce (best-effort — si les clés sont absentes, le site fonctionne quand même, commandes gardées en local).
+- Les deux clés WooCommerce alimentent la **synchronisation des commandes** : chaque commande EM-XXXXXX est poussée dans WooCommerce (best-effort — si les clés sont absentes, le site fonctionne quand même, commandes gardées en local).
+- **STRIPE_SECRET_KEY est OBLIGATOIRE pour le paiement carte en ligne** : sans elle, le bouton « Payer par carte » n'ouvre pas la page Stripe — la commande reste enregistrée et un lien de paiement est envoyé manuellement (mode dégradé). Depuis dashboard.stripe.com → Développeurs → Clés API : `sk_test_…` pour tester, puis `sk_live_…` après activation du compte. Après chaque ajout/modification de variable → **Redeploy** du Web App.
+
+**Vérification à distance** : ouvrir `https://electromaniak.com/api/health` — le JSON indique si la base répond, si la clé Stripe est acceptée (mode test/live) et si l'API WooCommerce est joignable. C'est le premier réflexe si « le paiement ne passe pas ».
 
 Build : `npm run build` (webpack) — Start : `npm start` (pousse le schéma SQLite puis lance le serveur standalone).
 
@@ -43,10 +47,12 @@ Build : `npm run build` (webpack) — Start : `npm start` (pousse le schéma SQL
 
 ## C. Vérification bout en bout
 
+0. **Diagnostic** : `https://electromaniak.com/api/health` → `stripe.apiCheck:"ok"` + `stripe.mode` correct + `database.status:"ok"`.
 1. Commande test sur electromaniak.com → confirmation **EM-XXXXXX**.
-2. WooCommerce → Commandes : la commande apparaît, statut « En attente », meta `em_order_number`.
-3. Lien « Payer cette commande » → paiement Stripe (test `4242…`) → statut « En traitement ».
-4. Virement : RIB affiché au client, statut manuel à réception.
+2. Paiement carte → redirection vers la page **Stripe Checkout** (pay.stripe.com) → carte test `4242 4242 4242 4242`, date future, CVC `123` → retour automatique sur electromaniak.com → toast « Paiement confirmé ».
+3. WooCommerce → Commandes : la commande apparaît, statut « En attente », meta `em_order_number`.
+4. Lien « Payer cette commande » → paiement Stripe (test `4242…`) → statut « En traitement ».
+5. Virement : RIB affiché au client, statut manuel à réception.
 
 ---
 

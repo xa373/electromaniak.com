@@ -138,6 +138,7 @@ export async function POST(request: Request) {
     // Paiement carte → session Stripe Checkout (redirection hébergée Stripe)
     let checkoutUrl: string | null = null;
     let cardFlow: "stripe" | "lien-manuel" = "lien-manuel";
+    let stripeError: string | null = null;
     if (paymentMethod === "carte") {
       if (stripeConfigured()) {
         const session = await createCheckoutSession({
@@ -154,8 +155,11 @@ export async function POST(request: Request) {
           checkoutUrl = session.url;
           cardFlow = "stripe";
         } else {
-          console.warn(`[orders] ${order.number} session Stripe: ${session.error}`);
+          console.warn(`[orders] ${order.number} session Stripe: ${session.detail ?? session.error}`);
+          stripeError = session.detail ?? session.error ?? "Erreur Stripe inconnue.";
         }
+      } else {
+        stripeError = "Paiement Stripe non configuré sur le serveur (STRIPE_SECRET_KEY absente).";
       }
     }
 
@@ -165,6 +169,9 @@ export async function POST(request: Request) {
       wooSynced: woo.ok,
       checkoutUrl,
       cardFlow,
+      // Diagnostic transparent : pourquoi la redirection Stripe n'a pas eu lieu
+      // (null quand tout est normal). Affiché au marchand via /api/health aussi.
+      stripeError,
     });
   } catch (error) {
     console.error("[POST /api/orders]", error);

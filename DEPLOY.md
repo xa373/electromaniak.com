@@ -45,6 +45,23 @@ WOOCOMMERCE_CONSUMER_KEY=ck_…
 WOOCOMMERCE_CONSUMER_SECRET=cs_…
 ```
 
+**Paiement carte (Stripe Checkout)** — obligatoire pour que « Payer par
+carte » ouvre la page Stripe (voir `public/kit/guide-stripe-woocommerce.md`,
+Partie A) :
+
+```
+STRIPE_SECRET_KEY=sk_live_…   (ou sk_test_… pour le mode test)
+```
+
+> Sans cette variable, les commandes « carte » restent enregistrées mais
+> aucune page de paiement ne s'ouvre (mode dégradé : lien de paiement
+> envoyé manuellement). Après tout ajout/modification de variable →
+> **Redeploy** du Web App.
+>
+> **Diagnostic à distance** : `https://electromaniak.com/api/health` —
+> statut base SQLite, clé Stripe (mode test/live, appel API réel), API
+> WooCommerce. Premier réflexe si « le paiement ne passe pas ».
+
 > **Synchronisation des commandes** (intégrée depuis le 02/12) : chaque commande EM-XXXXXX validée sur electromaniak.com est enregistrée en SQLite (source de vérité) puis poussée dans WooCommerce via `POST /wp-json/wc/v3/orders` (statut « En attente », meta `em_order_number`, produits résolus par SKU = slug). Best-effort : si l'API est absente ou injoignable, la commande reste valable en local (`wooSynced: false`). Détails : `src/lib/woo.ts`.
 
 ### A.3 — Déploiement

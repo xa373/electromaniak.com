@@ -16,6 +16,7 @@ interface VerifyResponse {
   ok: boolean;
   paid?: boolean;
   status?: string;
+  paymentStatus?: string;
   order?: {
     number: string;
     totalCents: number;
@@ -73,9 +74,15 @@ function PaymentResultInner() {
               description: `Commande « ${data.order.number} » payée par carte — confirmation par e-mail sous 24 h.`,
             });
           } else if (data.ok) {
-            toast.info("Paiement en cours de validation", {
-              description: `Commande ${order} — nous vous confirmons le paiement par e-mail sous 24 h.`,
-            });
+            if (data.paymentStatus === "unpaid") {
+              toast.warning("Paiement non finalisé", {
+                description: `Commande ${order} enregistrée — réessayez ou écrivez-nous sur WhatsApp, nous vous enverrons un lien de paiement.`,
+              });
+            } else {
+              toast.info("Paiement en cours de validation", {
+                description: `Commande ${order} — nous vous confirmons le paiement par e-mail sous 24 h.`,
+              });
+            }
           } else {
             toast.error("Vérification du paiement impossible", {
               description: data.error,

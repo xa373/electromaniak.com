@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BadgeCheck, CreditCard, Landmark, Loader2, Lock } from "lucide-react";
+import { BadgeCheck, CreditCard, Landmark, Loader2, Lock, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -35,6 +35,7 @@ interface OrderResponse {
   orderNumber?: string;
   checkoutUrl?: string | null;
   cardFlow?: CardFlow;
+  stripeError?: string | null;
   error?: string;
 }
 
@@ -226,10 +227,31 @@ export function CheckoutDialog() {
               {orderNumber}
             </p>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {sentMethod === "carte"
-                ? "Un lien de paiement Stripe sécurisé vous sera envoyé sous 24 h par e-mail et WhatsApp — il vous suffira de cliquer pour payer par carte."
-                : "Notre RIB (virement bancaire) vous est envoyé sous 24 h par e-mail et sur WhatsApp — la préparation démarre dès réception du virement."}
+              {sentMethod === "carte" && sentFlow === "stripe" ? (
+                "Paiement par carte confirmé — merci !"
+              ) : sentMethod === "carte" ? (
+                "Un lien de paiement sécurisé vous sera envoyé sous 24 h par e-mail et WhatsApp — il vous suffira de cliquer pour payer par carte."
+              ) : (
+                "Notre RIB (virement bancaire) vous est envoyé sous 24 h par e-mail et sur WhatsApp — la préparation démarre dès réception du virement."
+              )}
             </p>
+            {sentMethod === "carte" && sentFlow === "lien-manuel" && (
+              <div
+                role="status"
+                className="flex max-w-sm items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-left"
+              >
+                <TriangleAlert
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
+                  aria-hidden="true"
+                />
+                <p className="text-xs leading-relaxed text-amber-800">
+                  Le paiement immédiat par carte est momentanément indisponible.
+                  Votre commande est bien enregistrée — payez via le lien qui
+                  vous sera envoyé, ou contactez-nous sur WhatsApp pour payer
+                  dès maintenant.
+                </p>
+              </div>
+            )}
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               Pour aller plus vite, écrivez-nous directement sur WhatsApp :
             </p>

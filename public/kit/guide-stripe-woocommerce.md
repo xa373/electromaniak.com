@@ -1,16 +1,54 @@
-# Guide Stripe — Passerelle de paiement WooCommerce
+# Guide Stripe — Electromaniak
 
-ElectroManiak — wp.electromaniak.com
+ElectroManiak — electromaniak.com + wp.electromaniak.com
 
 > Deux moyens de paiement, et uniquement deux :
-> 1. **Carte bancaire via Stripe** (extension officielle « WooCommerce Stripe Payment Gateway »)
+> 1. **Carte bancaire via Stripe**
+>    - **A. Paiement immédiat sur le site** : Stripe Checkout — le client est
+>      redirigé vers la page hébergée par Stripe dès la validation de la
+>      commande (page pay.stripe.com, aucune donnée carte sur le site).
+>    - **B. Lien de paiement WooCommerce** : envoyé depuis le back-office
+>      (secours si A n'est pas encore configuré, ou relance client).
 > 2. **Virement bancaire (RIB)** — méthode « Virement bancaire direct » incluse dans WooCommerce
 >
 > Tous les autres moyens de paiement (chèque, paiement à la livraison, PayPal, etc.) restent désactivés.
 
 ---
 
-## Étape 1 — Installer l'extension Stripe
+## Partie A — Paiement immédiat sur le site (Stripe Checkout) — À FAIRE EN PREMIER
+
+Le site electromaniak.com redirige le client vers Stripe **seulement si la
+clé secrète est présente sur le serveur**. Sans elle : la commande reste
+enregistrée, mais aucune page de paiement ne s'ouvre (c'est la cause n°1
+des « paiements qui ne passent pas »).
+
+1. **Clé secrète** : Dashboard Stripe → Développeurs → Clés API → copier
+   la clé secrète (`sk_test_…` en test, `sk_live_…` en production).
+2. **hPanel** → Websites → Node.js Web App (electromaniak.com) →
+   **Environment Variables** → ajouter :
+
+   ```
+   STRIPE_SECRET_KEY=sk_live_xxxxxxxxxxxx
+   ```
+
+3. **Redeploy** du Web App (les variables ne s'appliquent qu'au redémarrage).
+4. **Vérifier** : ouvrir `https://electromaniak.com/api/health` →
+   - `"stripe": { "configured": true, "apiCheck": "ok" }` → OK,
+     le bouton « Payer par carte » ouvre la page Stripe.
+   - `"apiCheck": "échec"` → la cause exacte est dans `detail`
+     (clé invalide, compte Stripe non activé…).
+5. **Conditions pour encaisser en `sk_live_`** : compte Stripe activé
+   (identité + IBAN de versement validés par Stripe). Tant que le compte
+   n'est pas activé, les paiements réels sont refusés par Stripe — rester
+   en `sk_test_` pour les essais.
+6. **Tester en mode test** : commande → redirection pay.stripe.com →
+   carte `4242 4242 4242 4242`, date future, CVC `123` → retour
+   automatique sur electromaniak.com → toast « Paiement confirmé ».
+7. **Aucun webhook n'est requis pour A** : le site vérifie le paiement
+   auprès de Stripe au retour du client (session vérifiée côté serveur).
+   Les webhooks de la Partie B restent utiles pour WooCommerce.
+
+## Étape 1 — Installer l'extension Stripe (partie B — lien de paiement WooCommerce)
 
 1. Admin WordPress → **Extensions → Ajouter**
 2. Rechercher : **WooCommerce Stripe Payment Gateway** (éditeur : WooCommerce / Stripe — slug `woocommerce-gateway-stripe`)
@@ -26,7 +64,9 @@ ElectroManiak — wp.electromaniak.com
 3. Dashboard Stripe → **Développeurs → Clés API** :
    - **Clé publiable** : `pk_live_…` (ou `pk_test_…` en test)
    - **Clé secrète** : `sk_live_…` (ou `sk_test_…` en test)
-   - La clé secrète ne quitte JAMAIS l'admin WordPress ni Stripe — jamais dans un code source, jamais dans un e-mail, jamais ici.
+   - La clé secrète va dans **deux endroits uniquement** : les variables
+     d'environnement Hostinger (Partie A, site) et l'admin WordPress
+     (Partie B, plugin) — jamais dans un code source, jamais dans un e-mail.
 
 ## Étape 3 — Configurer la passerelle dans WooCommerce
 
@@ -79,16 +119,22 @@ Client commande sur electromaniak.com
         │  (POST /api/orders)
         ├──► Base SQLite locale — n° EM-XXXXXX (source de vérité)
         └──► WooCommerce : commande « En attente » (meta em_order_number)
-                    │
-Marchand → WooCommerce → Commandes → ouvre EM-XXXXXX
-                    │
-        Carte    ──► lien « Payer cette commande » envoyé au client
-                     (WhatsApp / e-mail) → Stripe encaisse → statut OK
-        Virement ──► client déjà informé du RIB → confirmation à réception
+                │
+Carte (clé configurée) ──► redirection Stripe Checkout immédiate
+                │           → paiement → retour site → statut « payée »
+                │           → webhook Stripe → WooCommerce « En traitement »
+Carte (mode dégradé) ──► marchand envoie le lien « Payer cette commande »
+                │           (WhatsApp / e-mail) → Stripe encaisse → statut OK
+Virement ──► client déjà informé du RIB → confirmation à réception
 ```
+
+**Diagnostic rapide** : `https://electromaniak.com/api/health` —
+- `stripe.configured: false` → ajouter `STRIPE_SECRET_KEY` dans hPanel + Redeploy
+- `stripe.apiCheck: "échec"` → lire `detail` (clé invalide / compte non activé)
+- `stripe.apiCheck: "ok", mode: "live"` → paiements carte réels opérationnels
 
 ## Sécurité — règles d'or
 
-- Clés Stripe **live** : uniquement dans l'admin WordPress et le dashboard Stripe.
+- Clés Stripe **live** : uniquement dans les variables d'environnement Hostinger (site), l'admin WordPress (plugin) et le dashboard Stripe.
 - Clés WooCommerce REST (`ck_…`/`cs_…`) : uniquement en **variables d'environnement Hostinger** (jamais dans le code ni dans un commit).
 - Aucune donnée de carte ne transite jamais par electromaniak.com : Stripe encaisse directement.

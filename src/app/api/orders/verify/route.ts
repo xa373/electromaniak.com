@@ -31,6 +31,15 @@ export async function GET(request: Request) {
 
     const result = await isSessionPaid(sessionId);
     if (!result.paid) {
+      // « unpaid » = le client est revenu sans finaliser le paiement
+      if (result.paymentStatus === "unpaid") {
+        return NextResponse.json({
+          ok: true,
+          paid: false,
+          status: order.status,
+          paymentStatus: "unpaid",
+        });
+      }
       return NextResponse.json({ ok: true, paid: false, status: order.status });
     }
 

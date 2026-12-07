@@ -1,0 +1,96 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { stripeDiagnose } from "@/lib/stripe";
+import { wooConfigured, wooPing } from "@/lib/woo";
+
+/**
+ * GET /api/health — diagnostic public de la configuration du site.
+ *
+ * Objectif : pouvoir vérifier À DISTANCE (une simple visite dans le
+ * navigateur) pourquoi les paiements carte ne déclenchent pas la
+ * redirection Stripe, sans accès au serveur ni aux logs Hostinger.
+ *
+ * Aucune donnée sensible n'est renvoyée : statuts booléens, mode
+ * test/live, et messages d'erreur lisibles. La clé secrète ne quitte
+ * jamais le serveur.
+ *
+ * Lecture rapide :
+ *   - stripe.configured=false           → STRIPE_SECRET_KEY absente dans hPanel
+ *   - stripe.apiCheck="échec"           → clé invalide / compte non activé
+ *   - stripe.apiCheck="ok" + mode live  → encaissement réel opérationnel
+ *   - database.status!="ok"             → problème de base SQLite
+ *   - woocommerce.status!="ok"          → synchro WooCommerce inactive
+ */
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const checks: Array<Promise<void>> = [];
+
+  // — Base de données : requête minimale réelle
+  let dbStatus = "ok";
+  let dbDetail = "Base SQLite lisible.";
+  checks.push(
+    (async () => {
+      try {
+        await db.order.findFirst({ select: { number: true } });
+      } catch (error) {
+        dbStatus = "échec";
+        dbDetail = error instanceof Error ? error.message : "Erreur base inconnue.";
+      }
+    })()
+  );
+
+  // — Stripe : clé présente + appel API réel (balance.retrieve)
+  const stripe = stripeDiagnose();
+
+  // — WooCommerce : configuré ? l'API répond-elle ? (best-effort, 3 s max)
+  let wooStatus = "non-configuré";
+  let wooDetail = "WOOCOMMERCE_STORE_URL / clés absentes — synchro commandes inactive.";
+  if (wooConfigured()) {
+    wooStatus = "en-cours";
+    wooDetail = "Vérification de l'API WooCommerce…";
+    checks.push(
+      (async () => {
+        const ok = await wooPing();
+        if (ok) {
+          wooStatus = "ok";
+          wooDetail = "API WooCommerce wp.electromaniak.com joignable.";
+        } else {
+          wooStatus = "échec";
+          wooDetail =
+            "API WooCommerce injoignable ou clés refusées — vérifiez WOOCOMMERCE_STORE_URL, WOOCOMMERCE_CONSUMER_KEY et WOOCOMMERCE_CONSUMER_SECRET.";
+        }
+      })()
+    );
+  }
+
+  await Promise.race([
+    Promise.all(checks),
+    new Promise((resolve) => setTimeout(resolve, 4000)), // plafond global
+  ]);
+  if (wooStatus === "en-cours") wooStatus = "échec"; // timeout
+
+  const stripeResult = await stripe;
+
+  const healthy = dbStatus === "ok";
+
+  return NextResponse.json(
+    {
+      ok: healthy,
+      service: "electromaniak.com",
+      time: new Date().toISOString(),
+      env: process.env.NODE_ENV ?? "unknown",
+      siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "(NEXT_PUBLIC_SITE_URL non définie)",
+      database: { status: dbStatus, detail: dbDetail },
+      stripe: {
+        configured: stripeResult.configured,
+        mode: stripeResult.mode,
+        apiCheck: stripeResult.apiCheck,
+        detail: stripeResult.apiDetail,
+      },
+      woocommerce: { status: wooStatus, detail: wooDetail },
+    },
+    { status: healthy ? 200 : 503 }
+  );
+}
