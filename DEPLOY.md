@@ -103,6 +103,12 @@ Kit complet : `electromaniak-kit-woocommerce.zip` (CSV + 38 photos + textes lég
 - `output: "standalone"` — le build produit `.next/standalone/server.js` (Node ≥ 20.9).
 - `postinstall` lance `prisma generate` ; `npm start` pousse le schéma SQLite
   (`prisma db push --skip-generate`) avant de démarrer le serveur.
+- **Auto-réparation base** (depuis le 09/12) : `src/instrumentation.ts` crée
+  la table `Order` au démarrage du serveur si absente (DDL idempotent) — le
+  site fonctionne même si la Web App démarre sans `prisma db push`
+  (`node .next/standalone/server.js` direct). Aucune perte de données.
+- `outputFileTracingIncludes` copie le moteur et le schéma Prisma dans le
+  bundle standalone (garde-fou Hostinger).
 - Build de production **validé** : compilation 12 s, pages statiques 6/6, commande
   test POST /api/orders persistée avec succès (numéro `EM-XXXXXX`).
 - Aucun secret dans le dépôt : `.env` ignoré, tout passe par les variables d'environnement Hostinger.

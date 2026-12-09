@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  /* config options here */
+  /* Garde-fou : force la copie du moteur et du schéma Prisma dans le
+     bundle standalone (Hostinger) — évite tout échec de requête lié au
+     file tracing. */
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/.prisma/**", "./node_modules/@prisma/**"],
+  },
   typescript: {
     ignoreBuildErrors: true,
   },

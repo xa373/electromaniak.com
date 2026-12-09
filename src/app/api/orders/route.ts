@@ -174,9 +174,13 @@ export async function POST(request: Request) {
       stripeError,
     });
   } catch (error) {
+    // Détail réel de l'erreur renvoyé au client (aucun secret : message
+    // Prisma/Stripe type « no such table », « unable to open database file »…)
+    // + log complet côté serveur.
+    const detail = error instanceof Error ? error.message : "Erreur inconnue.";
     console.error("[POST /api/orders]", error);
     return NextResponse.json(
-      { ok: false, error: "Erreur serveur lors de l'enregistrement." },
+      { ok: false, error: "Erreur serveur lors de l'enregistrement.", detail },
       { status: 500 }
     );
   }

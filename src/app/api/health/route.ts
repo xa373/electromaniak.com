@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/db-bootstrap";
 import { stripeDiagnose } from "@/lib/stripe";
 import { wooConfigured, wooPing } from "@/lib/woo";
 
@@ -27,17 +28,22 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const checks: Array<Promise<void>> = [];
 
-  // — Base de données : requête minimale réelle
+  // — Base de données : auto-réparation (crée table si absente) puis
+  //   requête minimale réelle — ce qui tourne aussi après un démarrage
+  //   sans `prisma db push`.
   let dbStatus = "ok";
   let dbDetail = "Base SQLite lisible.";
   checks.push(
     (async () => {
+      const boot = await ensureDatabaseReady();
       try {
         await db.order.findFirst({ select: { number: true } });
+        dbDetail = boot.detail;
       } catch (error) {
         dbStatus = "échec";
         dbDetail = error instanceof Error ? error.message : "Erreur base inconnue.";
       }
+      if (!boot.ok) dbStatus = "échec";
     })()
   );
 
@@ -82,7 +88,11 @@ export async function GET() {
       time: new Date().toISOString(),
       env: process.env.NODE_ENV ?? "unknown",
       siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "(NEXT_PUBLIC_SITE_URL non définie)",
-      database: { status: dbStatus, detail: dbDetail },
+      database: {
+        status: dbStatus,
+        detail: dbDetail,
+        path: process.env.DATABASE_URL ?? "(DATABASE_URL non définie)",
+      },
       stripe: {
         configured: stripeResult.configured,
         mode: stripeResult.mode,
