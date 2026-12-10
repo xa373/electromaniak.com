@@ -2,11 +2,12 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { Gift, Sparkles } from "lucide-react";
 import { productsBySlug, sectionVariant, sections } from "@/data/products";
 import { heroEvents, heroNews } from "@/data/content";
 import { site } from "@/data/site";
 import { ProductImage } from "./ProductImage";
+import { ChristmasBaubles } from "./ChristmasBaubles";
 
 export function Hero() {
   const ref = useRef<HTMLElement | null>(null);
@@ -41,6 +42,9 @@ export function Hero() {
             "radial-gradient(60% 46% at 50% 42%, rgba(46,232,110,0.05) 0%, rgba(46,232,110,0) 70%)",
         }}
       />
+
+      {/* Édition Noël — guirlande suspendue 3D (boules rouge/vert/pois blancs) */}
+      <ChristmasBaubles />
 
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-[104px] sm:px-6 lg:pt-[112px]">
         {/* Grille 3 zones — même présentation mobile et desktop :
@@ -92,7 +96,7 @@ export function Hero() {
 
           {/* Droite — titre, sous-titre, CTA */}
           <div className="order-3 flex flex-col items-start justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-neon/40 bg-neon/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-neon-dark">
+            <span className="inline-flex items-center gap-2 rounded-full border border-neon/40 bg-neon/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-neon-dark xmas:border-sapin/50 xmas:bg-sapin/10 xmas:text-sapin">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               Collection gaming &amp; e-sport
             </span>
@@ -122,6 +126,14 @@ export function Hero() {
                 Nous écrire sur WhatsApp
               </a>
             </div>
+            {/* Chèque Noël — pill d'accroche (édition Noël uniquement) */}
+            <a
+              href="#cheque-noel"
+              className="mt-4 hidden items-center gap-2 rounded-full border border-sapin/40 bg-sapin-soft/60 px-4 py-2 text-xs font-semibold text-sapin-dark transition-colors hover:border-sapin hover:bg-sapin-soft xmas:inline-flex"
+            >
+              <Gift className="h-4 w-4" aria-hidden="true" />
+              Chèque Noël de 200 CHF offert — bureaux &amp; cockpits
+            </a>
           </div>
         </div>
 

@@ -6,6 +6,7 @@ import { GoldMarquee } from "@/components/site/GoldMarquee";
 import { ProductSection } from "@/components/site/ProductSection";
 import { Accessories } from "@/components/site/Accessories";
 import { Carousel3D } from "@/components/site/Carousel3D";
+import { XmasVoucher } from "@/components/site/XmasVoucher";
 import { Advantages } from "@/components/site/Advantages";
 import { Reviews } from "@/components/site/Reviews";
 import { Magazine } from "@/components/site/Magazine";
@@ -152,6 +153,9 @@ export default function Home() {
 
         {/* S8 — Accessoires (écrans, souris, claviers, casques, tablettes) */}
         <Accessories />
+
+        {/* S8b — Chèque Noël 200 CHF (bureaux & cockpits, récupérable par e-mail) */}
+        <XmasVoucher />
 
         {/* S10 — Carrousel 3D */}
         <Carousel3D />

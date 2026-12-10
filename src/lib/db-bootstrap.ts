@@ -38,6 +38,14 @@ const DDL: string[] = [
     "updatedAt" DATETIME NOT NULL
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Order_number_key" ON "Order"("number")`,
+  `CREATE TABLE IF NOT EXISTS "VoucherRequest" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "email" TEXT NOT NULL,
+    "source" TEXT NOT NULL DEFAULT 'section-cheque-noel',
+    "status" TEXT NOT NULL DEFAULT 'a-envoyer',
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE INDEX IF NOT EXISTS "VoucherRequest_email_idx" ON "VoucherRequest"("email")`,
 ];
 
 export interface DbBootResult {

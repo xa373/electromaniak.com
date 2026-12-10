@@ -16,6 +16,8 @@ import {
 import { useUi } from "@/store/ui";
 import { useMounted } from "@/hooks/use-mounted";
 import { formatChf } from "@/lib/format";
+import { cartHasVoucherEligibleItem } from "@/lib/voucher";
+import { Gift } from "lucide-react";
 import { ProductImage } from "./ProductImage";
 
 /**
@@ -32,6 +34,8 @@ export function CartSheet() {
 
   const computed = computeLines(lines);
   const total = cartTotalCents(computed);
+  // Chèque Noël 200 CHF — bureaux & cockpits, récupérable par e-mail
+  const voucherEligible = cartHasVoucherEligibleItem(computed.map((l) => l.slug));
 
   return (
     <Sheet open={cartOpen} onOpenChange={setCartOpen}>
@@ -174,6 +178,13 @@ export function CartSheet() {
               <p className="mt-1 text-xs text-muted-foreground">
                 Livraison offerte incluse
               </p>
+              {voucherEligible && (
+                <p className="mt-2.5 flex items-start gap-2 rounded-lg border border-sapin/40 bg-sapin-soft/60 px-3 py-2 text-[11px] font-medium leading-relaxed text-sapin-dark">
+                  <Gift className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Chèque Noël de 200&nbsp;CHF offert — bureaux &amp; cockpits,
+                  envoyé par e-mail.
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => {

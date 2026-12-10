@@ -1,5 +1,8 @@
+"use client";
+
 import { MessageCircle, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { advantages } from "@/data/content";
+import { useTilt3D } from "@/hooks/use-tilt-3d";
 
 const ICONS = {
   truck: Truck,
@@ -27,22 +30,41 @@ export function Advantages() {
         <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {advantages.map((adv) => {
             const Icon = ICONS[adv.icon];
-            return (
-              <article key={adv.title} className="glass-card p-6">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-neon/15">
-                  <Icon className="h-6 w-6 text-neon-dark" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 text-base font-semibold text-arena">
-                  {adv.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/60">
-                  {adv.text}
-                </p>
-              </article>
-            );
+            return <AdvantageCard key={adv.title} adv={adv} icon={Icon} />;
           })}
         </div>
       </div>
     </section>
+  );
+}
+
+/** Carte avantage — tilt 3D « spotlight » au pointeur (sobre, tactile épargné). */
+function AdvantageCard({
+  adv,
+  icon: Icon,
+}: {
+  adv: (typeof advantages)[number];
+  icon: (typeof ICONS)[keyof typeof ICONS];
+}) {
+  const tiltRef = useTilt3D<HTMLArticleElement>(5);
+  return (
+    <article
+      ref={tiltRef}
+      className="glass-card tilt-host relative p-6"
+    >
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-neon/15">
+        <Icon className="h-6 w-6 text-neon-dark" aria-hidden="true" />
+      </span>
+      <h3 className="mt-4 text-base font-semibold text-arena">
+        {adv.title}
+      </h3>
+      <p className="mt-2 text-sm leading-relaxed text-foreground/60">
+        {adv.text}
+      </p>
+      <span
+        aria-hidden="true"
+        className="tilt-glare pointer-events-none absolute inset-0 rounded-[inherit]"
+      />
+    </article>
   );
 }

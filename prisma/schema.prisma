@@ -27,3 +27,16 @@ model Order {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
+
+/// Chèque Noël 200 CHF — demandes de récupération par e-mail
+/// (bureaux & cockpits, édition Noël).
+model VoucherRequest {
+  id        String   @id @default(cuid())
+  email     String
+  /// Origine de la demande : "section-cheque-noel", "commande"…
+  source    String   @default("section-cheque-noel")
+  /// Cycle de vie du chèque côté ElectroManiak :
+  /// "a-envoyer" → "envoye" → "utilise"
+  status    String   @default("a-envoyer")
+  createdAt DateTime @default(now())
+}

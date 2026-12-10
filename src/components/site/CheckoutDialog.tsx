@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BadgeCheck, CreditCard, Landmark, Loader2, Lock, TriangleAlert } from "lucide-react";
+import { BadgeCheck, CreditCard, Gift, Landmark, Loader2, Lock, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { computeLines, cartTotalCents, useCart } from "@/store/cart";
 import { useUi } from "@/store/ui";
 import { formatChf } from "@/lib/format";
+import { cartHasVoucherEligibleItem } from "@/lib/voucher";
 import { site } from "@/data/site";
 import { WhatsAppGlyph } from "./Footer";
 
@@ -64,6 +65,7 @@ export function CheckoutDialog() {
   const [sentMethod, setSentMethod] = useState<PaymentMethod>("carte");
   const [sentFlow, setSentFlow] = useState<CardFlow>("lien-manuel");
   const [sentStripeError, setSentStripeError] = useState<string | null>(null);
+  const [sentVoucher, setSentVoucher] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("carte");
   const [form, setForm] = useState({
     name: "",
@@ -78,6 +80,8 @@ export function CheckoutDialog() {
 
   const computed = computeLines(lines);
   const total = cartTotalCents(computed);
+  // Chèque Noël 200 CHF — bureaux & cockpits, récupérable par e-mail
+  const voucherEligible = cartHasVoucherEligibleItem(computed.map((l) => l.slug));
 
   // Réinitialise l'état de succès à la fermeture
   useEffect(() => {
@@ -181,6 +185,7 @@ export function CheckoutDialog() {
       setSentMethod(paymentMethod);
       setSentFlow(data.cardFlow ?? "lien-manuel");
       setSentStripeError(data.stripeError ?? null);
+      setSentVoucher(voucherEligible);
       setOrderNumber(data.orderNumber);
       clear();
       if (paymentMethod === "rib") {
@@ -272,6 +277,21 @@ export function CheckoutDialog() {
                     </p>
                   )}
                 </div>
+              </div>
+            )}
+            {sentVoucher && (
+              <div
+                role="status"
+                className="flex max-w-sm items-start gap-2.5 rounded-xl border border-sapin/45 bg-sapin-soft/70 p-3 text-left"
+              >
+                <Gift
+                  className="mt-0.5 h-4 w-4 shrink-0 text-sapin"
+                  aria-hidden="true"
+                />
+                <p className="text-xs leading-relaxed text-arena/80">
+                  Chèque Noël de 200&nbsp;CHF — bureaux &amp; cockpits : il vous
+                  sera envoyé par e-mail avec la confirmation de votre commande.
+                </p>
               </div>
             )}
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -515,6 +535,13 @@ export function CheckoutDialog() {
               <p className="mt-1 text-xs text-muted-foreground">
                 Livraison offerte incluse
               </p>
+              {voucherEligible && (
+                <p className="mt-2.5 flex items-start gap-2 rounded-lg border border-sapin/40 bg-sapin-soft/60 px-3 py-2 text-[11px] font-medium leading-relaxed text-sapin-dark">
+                  <Gift className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Chèque Noël de 200&nbsp;CHF offert — envoyé par e-mail avec la
+                  confirmation.
+                </p>
+              )}
             </div>
 
             <button

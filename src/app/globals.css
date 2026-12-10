@@ -499,12 +499,78 @@ html.xmas .xmas-glow-card::after {
   background: linear-gradient(180deg, rgba(11, 12, 15, 0.16), rgba(11, 12, 15, 0.32));
 }
 
-/* Glare du tilt 3D — reflet qui suit le pointeur */
+/* Glare du tilt 3D — reflet qui suit le pointeur.
+   Opacité pilotée par data-tilt-active (hook useTilt3D, 100 % impératif). */
 .tilt-glare {
+  opacity: 0;
+  transition: opacity 0.3s ease;
   background: radial-gradient(
     circle at var(--gx, 50%) var(--gy, 50%),
     rgba(255, 255, 255, 0.32) 0%,
     rgba(255, 255, 255, 0.1) 32%,
     transparent 58%
   );
+}
+.tilt-host[data-tilt-active="1"] .tilt-glare {
+  opacity: 1;
+}
+
+/* ————————————————————————————————————————————————
+   ÉDITION NOËL — barres blanches & alliance intégrale
+   « rouge + vert, points ET barres blanches »
+———————————————————————————————————————————————— */
+
+/* Barres blanches diagonales — sucre d'orge (candy cane) */
+.xmas-stripes {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.92) 0 7px,
+    transparent 7px 14px
+  );
+}
+
+/* Barre d'alliance — alternance rouge/vert parsemée de ronds blancs.
+   Utilisée : dessous du bandeau promo, ruban du chèque, pied de section. */
+.xmas-alliance-bar {
+  background-image:
+    radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.92) 0 1.5px,
+      transparent 2.2px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #c02833 0 56px,
+      #1d6b3c 56px 112px
+    );
+  background-size: 18px 18px, 100% 100%;
+}
+
+/* Reflet qui balaie le chèque Noël (une fois au chargement) */
+@keyframes voucher-shine {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  60%, 100% { transform: translateX(230%) skewX(-18deg); }
+}
+.voucher-shine {
+  animation: voucher-shine 3.6s cubic-bezier(0.4, 0, 0.2, 1) 0.8s 1 both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .voucher-shine {
+    animation: none;
+  }
+}
+
+/* Le chèque flotte doucement (léger balancement 3D) */
+@keyframes voucher-float {
+  0%, 100% { transform: rotate(-1.6deg) translateY(0); }
+  50% { transform: rotate(1.2deg) translateY(-6px); }
+}
+.voucher-float {
+  animation: voucher-float 6.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .voucher-float {
+    animation: none;
+    transform: rotate(-1.2deg);
+  }
 }

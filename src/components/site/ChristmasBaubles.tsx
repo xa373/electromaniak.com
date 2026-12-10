@@ -34,20 +34,20 @@ interface Bauble {
 
 /** Plan arrière — petites boules, parallaxe faible (desktop uniquement). */
 const BACK_ROW: Array<Bauble & { desktopOnly?: true }> = [
-  { x: 5, string: 122, size: 22, variant: "vert", duration: 5.1, delay: -1.2, depth: 0.35, desktopOnly: true },
-  { x: 24, string: 148, size: 20, variant: "pois-vert", duration: 4.6, delay: -2.8, depth: 0.35, desktopOnly: true },
-  { x: 44, string: 118, size: 21, variant: "rouge", duration: 5.4, delay: -0.6, depth: 0.35, desktopOnly: true },
-  { x: 63, string: 152, size: 20, variant: "pois-rouge", duration: 4.9, delay: -3.4, depth: 0.35, desktopOnly: true },
-  { x: 82, string: 124, size: 22, variant: "vert", duration: 5.2, delay: -1.9, depth: 0.35, desktopOnly: true },
+  { x: 5, string: 104, size: 22, variant: "vert", duration: 5.1, delay: -1.2, depth: 0.35, desktopOnly: true },
+  { x: 24, string: 118, size: 20, variant: "pois-vert", duration: 4.6, delay: -2.8, depth: 0.35, desktopOnly: true },
+  { x: 44, string: 100, size: 21, variant: "rouge", duration: 5.4, delay: -0.6, depth: 0.35, desktopOnly: true },
+  { x: 63, string: 122, size: 20, variant: "pois-rouge", duration: 4.9, delay: -3.4, depth: 0.35, desktopOnly: true },
+  { x: 82, string: 106, size: 22, variant: "vert", duration: 5.2, delay: -1.9, depth: 0.35, desktopOnly: true },
 ];
 
 /** Plan avant — boules majeures, parallaxe marquée (desktop uniquement). */
 const FRONT_ROW: Array<Bauble & { desktopOnly?: true }> = [
-  { x: 11, string: 138, size: 34, variant: "rouge", duration: 4.4, delay: -0.4, depth: 1, desktopOnly: true },
-  { x: 31, string: 172, size: 30, variant: "pois-rouge", duration: 5.0, delay: -2.2, depth: 1, desktopOnly: true },
-  { x: 51, string: 132, size: 36, variant: "vert", duration: 4.2, delay: -1.5, depth: 1, desktopOnly: true },
-  { x: 72, string: 178, size: 32, variant: "pois-vert", duration: 5.3, delay: -3.1, depth: 1, desktopOnly: true },
-  { x: 91, string: 144, size: 34, variant: "rouge", duration: 4.7, delay: -2.6, depth: 1, desktopOnly: true },
+  { x: 11, string: 118, size: 34, variant: "rouge", duration: 4.4, delay: -0.4, depth: 1, desktopOnly: true },
+  { x: 31, string: 128, size: 30, variant: "pois-rouge", duration: 5.0, delay: -2.2, depth: 1, desktopOnly: true },
+  { x: 51, string: 112, size: 36, variant: "vert", duration: 4.2, delay: -1.5, depth: 1, desktopOnly: true },
+  { x: 68, string: 122, size: 32, variant: "pois-vert", duration: 5.3, delay: -3.1, depth: 1, desktopOnly: true },
+  { x: 93, string: 112, size: 34, variant: "rouge", duration: 4.7, delay: -2.6, depth: 1, desktopOnly: true },
 ];
 
 /** Variante mobile — 3 boules, fils courts pour rester sous le header. */

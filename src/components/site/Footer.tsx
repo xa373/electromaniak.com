@@ -31,6 +31,8 @@ export function Footer() {
       aria-label="Contact et informations légales"
       className="mt-auto bg-arena-deep pb-[max(0px,env(safe-area-inset-bottom))]"
     >
+      {/* Édition Noël — barre d'alliance rouge-vert à ronds blancs en couronne */}
+      <div aria-hidden="true" className="xmas-alliance-bar hidden h-2.5 w-full xmas:block" />
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Colonne 1 — marque */}

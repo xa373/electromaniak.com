@@ -13,6 +13,7 @@ import { formatChf, discountPercent } from "@/lib/format";
 import { useCart } from "@/store/cart";
 import { useUi } from "@/store/ui";
 import { useMounted } from "@/hooks/use-mounted";
+import { useTilt3D } from "@/hooks/use-tilt-3d";
 import { ProductImage } from "./ProductImage";
 
 /** Carte accessoire : photo, flèches de défilement, prix, ajout rapide. */
@@ -20,6 +21,8 @@ function AccessoryCard({ product }: { product: Product }) {
   const add = useCart((s) => s.add);
   const openProduct = useUi((s) => s.openProduct);
   const mounted = useMounted();
+  // Tilt 3D « spotlight » — la carte s'incline vers le pointeur + reflet
+  const tiltRef = useTilt3D<HTMLArticleElement>(6);
 
   const variant = product.variants[0];
   const gallery = [variant?.image, ...product.images].filter(
@@ -38,7 +41,10 @@ function AccessoryCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="glass-card group flex flex-col overflow-hidden">
+    <article
+      ref={tiltRef}
+      className="glass-card tilt-host group relative flex flex-col overflow-hidden"
+    >
       {/* Photo + flèches (comme les sections produit) */}
       <div className="relative">
         <ProductImage
@@ -151,6 +157,12 @@ function AccessoryCard({ product }: { product: Product }) {
           </button>
         </div>
       </div>
+
+      {/* Reflet du tilt 3D — suit le pointeur, invisible au repos */}
+      <span
+        aria-hidden="true"
+        className="tilt-glare pointer-events-none absolute inset-0 rounded-[inherit]"
+      />
     </article>
   );
 }

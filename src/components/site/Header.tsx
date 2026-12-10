@@ -249,24 +249,44 @@ export function Header() {
         }`}
         aria-hidden={scrolled}
       >
-        <div className="flex h-9 items-center justify-center gap-2 bg-gradient-to-r from-neon-dark via-neon to-neon-dark px-4 text-arena xmas:text-white">
+        <div className="relative flex h-9 items-center justify-center gap-2 bg-gradient-to-r from-neon-dark via-neon to-neon-dark px-4 text-arena xmas:from-sapin-dark xmas:via-neon xmas:to-sapin xmas:text-white">
+          {/* Édition Noël — ronds blancs + lisières sucre d'orge (barres blanches) */}
+          <span
+            aria-hidden="true"
+            className="xmas-dots pointer-events-none absolute inset-0 opacity-45 xmas:block"
+          />
+          <span
+            aria-hidden="true"
+            className="xmas-stripes absolute inset-x-0 top-0 h-[3px] bg-[#C02833] opacity-80 xmas:block"
+          />
+          <span
+            aria-hidden="true"
+            className="xmas-stripes absolute inset-x-0 bottom-0 h-[3px] bg-[#C02833] opacity-80 xmas:block"
+          />
           <Snowflake
-            className="h-3.5 w-3.5 shrink-0 xmas:text-gold-soft"
+            className="relative h-3.5 w-3.5 shrink-0 xmas:text-white"
             aria-hidden="true"
           />
-          <p className="truncate text-[11px] font-medium tracking-wide md:text-xs">
+          <p className="relative truncate text-[11px] font-medium tracking-wide md:text-xs">
             <span className="font-semibold">{christmas || "Édition Noël"}</span>
             <span className="mx-2 opacity-60" aria-hidden="true">
               ·
             </span>
             <span className="font-semibold">
-              Fin de l&apos;offre dans {countdown || "…"}
+              <span className="hidden xmas:inline">
+                Chèque Noël de 200 CHF offert — bureaux &amp; cockpits, par
+                e-mail
+              </span>
+              <span className="xmas:hidden">
+                IMPERATOR : -16&nbsp;% aujourd&apos;hui — 6&apos;990 CHF au lieu de
+                8&apos;290 CHF
+              </span>
             </span>
-            <span className="mx-2 hidden opacity-60 md:inline" aria-hidden="true">
+            <span className="mx-2 opacity-60" aria-hidden="true">
               ·
             </span>
-            <span className="hidden md:inline">
-              IMPERATOR : -16 % aujourd&apos;hui — 6&apos;990 CHF au lieu de 8&apos;290 CHF
+            <span className="font-semibold">
+              Fin de l&apos;offre dans {countdown || "…"}
             </span>
           </p>
         </div>
