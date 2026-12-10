@@ -1,5 +1,6 @@
 import { Header } from "@/components/site/Header";
 import { Rails } from "@/components/site/Rails";
+import { ChristmasSnow } from "@/components/site/ChristmasSnow";
 import { Hero } from "@/components/site/Hero";
 import { GoldMarquee } from "@/components/site/GoldMarquee";
 import { ProductSection } from "@/components/site/ProductSection";
@@ -31,7 +32,7 @@ function JsonLd() {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer support",
-      telephone: "+41 75 341 43 20",
+      telephone: "+41 77 978 97 75",
       availableLanguage: ["fr", "de", "en"],
     },
     slogan: site.tagline,
@@ -132,6 +133,8 @@ export default function Home() {
   return (
     <div className="flex min-h-svh flex-col lg:pl-14 lg:pr-10">
       <JsonLd />
+      {/* Édition Noël — neige + cadeaux + étoiles (canvas non bloquant) */}
+      <ChristmasSnow />
       <Rails />
       <Header />
 

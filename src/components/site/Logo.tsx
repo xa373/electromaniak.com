@@ -14,9 +14,9 @@ export function LogoMark({ className = "h-11 w-11" }: { className?: string }) {
       <defs>
         {/* Cadre hexagonal — gradient métallique vert */}
         <linearGradient id="em-ring" x1="10" y1="4" x2="38" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#B9FFD3" />
-          <stop offset="0.55" stopColor="#2EE86E" />
-          <stop offset="1" stopColor="#0E8F42" />
+          <stop offset="0" stopColor="var(--logo-ring-1, #B9FFD3)" />
+          <stop offset="0.55" stopColor="var(--logo-ring-2, #2EE86E)" />
+          <stop offset="1" stopColor="var(--logo-ring-3, #0E8F42)" />
         </linearGradient>
         {/* Fond interne — gris carbonne profond avec léger relief */}
         <linearGradient id="em-bg" x1="24" y1="7" x2="24" y2="41" gradientUnits="userSpaceOnUse">
@@ -25,9 +25,9 @@ export function LogoMark({ className = "h-11 w-11" }: { className?: string }) {
         </linearGradient>
         {/* Éclair — facette claire vers sombre (effet métal brossé) */}
         <linearGradient id="em-bolt" x1="17" y1="10" x2="31" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#D9FFE8" />
-          <stop offset="0.45" stopColor="#2EE86E" />
-          <stop offset="1" stopColor="#0FA34B" />
+          <stop offset="0" stopColor="var(--logo-bolt-1, #D9FFE8)" />
+          <stop offset="0.45" stopColor="var(--logo-bolt-2, #2EE86E)" />
+          <stop offset="1" stopColor="var(--logo-bolt-3, #0FA34B)" />
         </linearGradient>
       </defs>
 
@@ -43,7 +43,7 @@ export function LogoMark({ className = "h-11 w-11" }: { className?: string }) {
       <path
         d="M24 7.5 38.29 15.75 V32.25 L24 40.5 9.71 32.25 V15.75 Z"
         fill="url(#em-bg)"
-        stroke="#2EE86E"
+        stroke="var(--logo-hairline, #2EE86E)"
         strokeOpacity="0.28"
         strokeWidth="0.9"
         strokeLinejoin="round"
@@ -68,7 +68,7 @@ export function LogoMark({ className = "h-11 w-11" }: { className?: string }) {
       />
 
       {/* Losange LED d'accent */}
-      <path d="M34.5 9.5 36.4 11.4 34.5 13.3 32.6 11.4 Z" fill="#8FF7B4" />
+      <path d="M34.5 9.5 36.4 11.4 34.5 13.3 32.6 11.4 Z" fill="var(--logo-led, #8FF7B4)" />
     </svg>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Globe, Menu, Search, ShoppingCart } from "lucide-react";
+import { ChevronDown, Globe, Menu, Search, ShoppingCart, Snowflake } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,35 @@ const NAV_LINKS = [
 
 const PROMO_DEADLINE_KEY = "electromaniak-promo-deadline";
 const PROMO_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+/**
+ * Édition Noël — compte à rebours jusqu'au 25 décembre (fuseau local).
+ * « J-15 avant Noël » · « Joyeuses fêtes ! » du 25 au 26 décembre.
+ */
+function useChristmasCountdown(): string {
+  const [label, setLabel] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      const year = now.getFullYear();
+      const christmas = new Date(year, 11, 25); // 25 décembre 00:00 local
+      const holidaysEnd = new Date(year, 11, 27);
+      if (now >= christmas && now < holidaysEnd) {
+        setLabel("Joyeuses fêtes !");
+        return;
+      }
+      const target = now > christmas ? new Date(year + 1, 11, 25) : christmas;
+      const days = Math.max(0, Math.ceil((target.getTime() - now.getTime()) / 86_400_000));
+      setLabel(`J-${days} avant Noël`);
+    };
+    update();
+    const timer = window.setInterval(update, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return label;
+}
 
 /** Compte à rebours 48 h, persisté en localStorage (reprise au rechargement). */
 function useCountdown48h(): string {
@@ -114,7 +143,7 @@ function SearchDialog() {
           aria-label="Votre recherche"
           className="border-arena/20 focus-visible:ring-neon"
         />
-        <div className="max-h-80 space-y-1 overflow-y-auto" role="listbox" aria-label="Résultats">
+        <div className="max-h-80 min-w-0 space-y-1 overflow-y-auto" role="listbox" aria-label="Résultats">
           {results.length === 0 && query.trim().length > 1 && (
             <p className="py-6 text-center text-sm text-muted-foreground">
               Aucun produit ne correspond à « {query} ».
@@ -141,10 +170,10 @@ function SearchDialog() {
                 className="h-14 w-14 shrink-0 rounded-lg bg-steel"
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-arena">
+                <span className="block line-clamp-1 text-sm font-medium text-arena">
                   {p.name}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground">
+                <span className="block line-clamp-1 text-xs text-muted-foreground">
                   {p.variants.map((v) => v.name).join(" · ")}
                 </span>
               </span>
@@ -203,6 +232,7 @@ function LanguageMenu({ compact = false }: { compact?: boolean }) {
 export function Header() {
   const scrolled = useScrolled(24);
   const countdown = useCountdown48h();
+  const christmas = useChristmasCountdown();
   const mounted = useMounted();
   const lines = useCart((s) => s.lines);
   const setCartOpen = useUi((s) => s.setCartOpen);
@@ -219,20 +249,24 @@ export function Header() {
         }`}
         aria-hidden={scrolled}
       >
-        <div className="flex h-9 items-center justify-center gap-2 bg-gradient-to-r from-neon-dark via-neon to-neon-dark px-4 text-arena">
+        <div className="flex h-9 items-center justify-center gap-2 bg-gradient-to-r from-neon-dark via-neon to-neon-dark px-4 text-arena xmas:text-white">
+          <Snowflake
+            className="h-3.5 w-3.5 shrink-0 xmas:text-gold-soft"
+            aria-hidden="true"
+          />
           <p className="truncate text-[11px] font-medium tracking-wide md:text-xs">
-            <span className="font-semibold">
-              Fin de l'offre dans {countdown || "…"}
-            </span>
+            <span className="font-semibold">{christmas || "Édition Noël"}</span>
             <span className="mx-2 opacity-60" aria-hidden="true">
               ·
             </span>
-            Cockpit IMPERATOR : 6'990 CHF — plus que 1 en stock
+            <span className="font-semibold">
+              Fin de l&apos;offre dans {countdown || "…"}
+            </span>
             <span className="mx-2 hidden opacity-60 md:inline" aria-hidden="true">
               ·
             </span>
             <span className="hidden md:inline">
-              IMPERATOR : -16 % aujourd'hui — 6'990 CHF au lieu de 8'290 CHF
+              IMPERATOR : -16 % aujourd&apos;hui — 6&apos;990 CHF au lieu de 8&apos;290 CHF
             </span>
           </p>
         </div>

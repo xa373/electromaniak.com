@@ -58,9 +58,11 @@ export function PriceBlock({
         </p>
       )}
 
-      {/* Prix */}
+      {/* Prix — « prix-cadeau » : écrin rouge + ruban d'or sous l'édition Noël */}
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className={`text-3xl font-semibold md:text-4xl ${priceColor}`}>
+        <span
+          className={`gift-price text-3xl font-semibold md:text-4xl ${priceColor}`}
+        >
           {formatChf(product.priceCents)}
         </span>
         {product.compareAtCents && (

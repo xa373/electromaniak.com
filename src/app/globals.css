@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant xmas (&:is(html.xmas *));
 
 /* ————————————————————————————————————————————————
    ELECTROMANIAK — SYSTÈME DE DESIGN GAMING (fond blanc)
@@ -21,6 +22,9 @@
   --whatsapp: #25D366;
   --whatsapp-text: #1DA851;
   --whatsapp-light: #7DE3A4;
+  /* Or festif (mis en scène par l'édition Noël) */
+  --gold: #C9A227;
+  --gold-soft: #F1E4BC;
 
   /* Tokens shadcn alignés sur la marque */
   --radius: 0.75rem;
@@ -78,6 +82,40 @@
   --ring: var(--neon);
 }
 
+/* ————————————————————————————————————————————————————————
+   ÉDITION NOËL — activée par la classe `xmas` sur <html>.
+   Un seul point de contrôle : les tokens de marque sont
+   réinterprétés en rouge cadeau / or, et le logo suit via
+   les variables --logo-*. Sans la classe, le site reste
+   identique à l'identité verte d'origine.
+———————————————————————————————————————————————————— */
+html.xmas {
+  /* Rouge cadeau — remplace le vert néon dans TOUT le site */
+  --neon: #E8323C;
+  --neon-soft: #FFC9C9;
+  --neon-dark: #A41623;
+  --crimson: #A41623;
+  --gold: #D9B45B;
+  --gold-soft: #F7ECC8;
+
+  /* Logo — facette et cadre passent au rouge/or métallisé */
+  --logo-ring-1: #FFE3C2;
+  --logo-ring-2: #E8323C;
+  --logo-ring-3: #7A0F1C;
+  --logo-bolt-1: #FFF6E8;
+  --logo-bolt-2: #E8323C;
+  --logo-bolt-3: #B4202C;
+  --logo-hairline: #E8323C;
+  --logo-led: #FFD98E;
+
+  --ring: var(--neon);
+  --chart-1: var(--neon);
+  --chart-3: var(--crimson);
+  --chart-4: var(--neon-soft);
+  --sidebar-primary: var(--neon);
+  --sidebar-ring: var(--neon);
+}
+
 @theme inline {
   /* Mapping Tailwind des tokens de marque */
   --color-arena: var(--arena);
@@ -87,6 +125,8 @@
   --color-neon-soft: var(--neon-soft);
   --color-neon-dark: var(--neon-dark);
   --color-crimson: var(--crimson);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
   --color-steel: var(--steel);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-text: var(--whatsapp-text);
@@ -149,10 +189,16 @@
     background: rgba(46, 232, 110, 0.3);
     color: inherit;
   }
+  html.xmas ::selection {
+    background: rgba(232, 50, 60, 0.28);
+  }
   /* Scrollbar fine custom : 6px, pouce or pill, piste transparente */
   * {
     scrollbar-width: thin;
     scrollbar-color: rgba(46, 232, 110, 0.75) transparent;
+  }
+  html.xmas * {
+    scrollbar-color: rgba(232, 50, 60, 0.75) transparent;
   }
   *::-webkit-scrollbar {
     width: 6px;
@@ -171,6 +217,16 @@
   }
   *::-webkit-scrollbar-thumb:hover {
     background: rgba(46, 232, 110, 1);
+  }
+  html.xmas *::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 201, 201, 0.85),
+      rgba(232, 50, 60, 0.85)
+    );
+  }
+  html.xmas *::-webkit-scrollbar-thumb:hover {
+    background: rgba(232, 50, 60, 1);
   }
   :focus-visible {
     outline: 2px solid var(--neon);
@@ -194,6 +250,9 @@
   border-color: rgba(46, 232, 110, 0.45);
   box-shadow: 0 10px 30px rgba(11, 12, 15, 0.08);
   transform: translateY(-2px);
+}
+html.xmas .glass-card:hover {
+  border-color: rgba(232, 50, 60, 0.5);
 }
 
 /* Bandeau néon défilant */
@@ -275,4 +334,76 @@
       0 0 0 0 rgba(37, 211, 102, 0),
       0 8px 24px rgba(37, 211, 102, 0.35);
   }
+}
+
+/* ————————————————————————————————————————————————————————
+   ÉDITION NOËL — habillage « prix-cadeau »
+   Le prix devient un paquet emballé : écrin rouge satiné,
+   ruban d'or croisé, halo festif. Inactif sans html.xmas.
+———————————————————————————————————————————————————— */
+.gift-price {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+html.xmas .gift-price {
+  color: #ffffff;
+  background: linear-gradient(135deg, #C02833 0%, #8E1521 100%);
+  border-radius: 0.85rem;
+  padding: 0.3rem 1rem 0.35rem 1.5rem;
+  box-shadow:
+    0 10px 26px rgba(164, 22, 35, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+/* Ruban vertical d'or du paquet */
+html.xmas .gift-price::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0.55rem;
+  width: 0.3rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #F3D98B, #C9A227 55%, #F3D98B);
+  box-shadow: 0 0 6px rgba(217, 180, 91, 0.55);
+}
+/* Boucle d'or du ruban (nœud du cadeau) */
+html.xmas .gift-price::after {
+  content: "";
+  position: absolute;
+  top: -0.45rem;
+  left: 0.32rem;
+  width: 0.78rem;
+  height: 0.55rem;
+  background:
+    radial-gradient(circle at 30% 50%, #F7E7B6 0 34%, transparent 36%),
+    radial-gradient(circle at 72% 50%, #F7E7B6 0 34%, transparent 36%),
+    radial-gradient(circle at 50% 55%, #C9A227 0 24%, transparent 26%);
+  filter: drop-shadow(0 1px 2px rgba(122, 15, 28, 0.45));
+}
+html.xmas .gift-price:hover {
+  transform: translateY(-2px) rotate(-1deg);
+}
+
+/* Lueur dorée festive pour encadrés spéciaux (bandeau Noël, total panier) */
+html.xmas .xmas-glow-card {
+  position: relative;
+}
+html.xmas .xmas-glow-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(217, 180, 91, 0.85), rgba(232, 50, 60, 0.5) 45%, rgba(217, 180, 91, 0.85));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Clignotement d'étoile dorée (canvas neige + badges) */
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
 }

@@ -93,7 +93,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" suppressHydrationWarning className={poppins.variable}>
+    <html
+      lang="fr"
+      suppressHydrationWarning
+      className={`${poppins.variable} xmas`}
+    >
       <head>
         {/* Balise Google GTM — copiée après <head> comme demandé */}
         <Script id="gtm-electromaniak" strategy="afterInteractive">

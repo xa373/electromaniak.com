@@ -11,16 +11,16 @@ export const site = {
   email: "pro@electromaniak.com",
   emailHref: "mailto:pro@electromaniak.com",
   /** WhatsApp — canal de contact principal */
-  phone: "+41 75 341 43 20",
-  whatsappNumber: "+41 75 341 43 20",
-  whatsappHref: "https://wa.me/41753414320",
+  phone: "+41 77 978 97 75",
+  whatsappNumber: "+41 77 978 97 75",
+  whatsappHref: "https://wa.me/41779789775",
   whatsappUrl:
-    "https://wa.me/41753414320?text=" +
+    "https://wa.me/41779789775?text=" +
     encodeURIComponent(
       "Bonjour ElectroManiak Gaming ! Je souhaite des informations sur vos cockpits et bureaux gaming."
     ),
   whatsappOrderUrl:
-    "https://wa.me/41753414320?text=" +
+    "https://wa.me/41779789775?text=" +
     encodeURIComponent("Bonjour ElectroManiak Gaming ! Je souhaite commander :"),
   markets: "Suisse · France · Belgique · Luxembourg",
   deliveryNote: "Livraison à la porte — 1 à 2 semaines",

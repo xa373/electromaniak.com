@@ -298,7 +298,7 @@ export function CheckoutDialog() {
           </div>
         ) : (
           /* ——— Formulaire ——— */
-          <form onSubmit={submit} className="space-y-4" noValidate={false}>
+          <form onSubmit={submit} className="min-w-0 space-y-4" noValidate={false}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="co-name">Nom complet *</Label>
@@ -488,15 +488,15 @@ export function CheckoutDialog() {
               </div>
             </fieldset>
 
-            {/* Récapitulatif */}
-            <div className="rounded-xl border border-arena/10 bg-steel/60 p-4">
+            {/* Récapitulatif — encadré festif sous l'édition Noël */}
+            <div className="xmas-glow-card rounded-xl border border-arena/10 bg-steel/60 p-4">
               <ul className="space-y-1.5 text-sm">
                 {computed.map((l) => (
                   <li
                     key={l.key}
                     className="flex items-center justify-between gap-3 text-muted-foreground"
                   >
-                    <span className="truncate">
+                    <span className="line-clamp-1">
                       {l.qty} × {l.product.name}{" "}
                       <span className="text-foreground/50">({l.variantName})</span>
                     </span>
@@ -508,7 +508,7 @@ export function CheckoutDialog() {
               </ul>
               <div className="mt-3 flex items-center justify-between border-t border-arena/10 pt-3">
                 <span className="text-sm font-semibold text-arena">Total</span>
-                <span className="text-lg font-bold text-neon-dark">
+                <span className="gift-price text-lg font-bold text-neon-dark">
                   {formatChf(total)}
                 </span>
               </div>

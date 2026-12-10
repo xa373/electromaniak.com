@@ -42,8 +42,8 @@ export function ProductSection({ section }: { section: SectionConfig }) {
   const goNext = () => setPhotoIndex((i) => (i + 1) % gallery.length);
 
   const bulletGradient = theme.dark
-    ? "bg-gradient-to-r from-[#8FF7B4] to-[#2EE86E]"
-    : "bg-gradient-to-r from-[#26B45C] to-[#0F8A45]";
+    ? "bg-gradient-to-r from-neon-soft to-neon"
+    : "bg-gradient-to-r from-neon to-neon-dark";
 
   return (
     <section
