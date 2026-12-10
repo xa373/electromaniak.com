@@ -574,3 +574,59 @@ html.xmas .xmas-glow-card::after {
     transform: rotate(-1.2deg);
   }
 }
+
+/* ————————————————————————————————————————————————
+   S1 — Héros vitrine 2.5D « Luxury Gaming Retail »
+   Calques : vitrine photographiée / produit détouré /
+   reflets de vitre / contenu commercial HTML.
+———————————————————————————————————————————————— */
+
+/* Reflets de vitre — deux balaies diagonales très douces + buée de coin.
+   Posés au-dessus du produit : c'est EUX qui vendent la présence du verre. */
+.vitrine-glass {
+  background:
+    linear-gradient(
+      112deg,
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0) 16%,
+      rgba(255, 255, 255, 0) 34%,
+      rgba(255, 255, 255, 0.045) 46%,
+      rgba(255, 255, 255, 0) 58%,
+      rgba(255, 255, 255, 0) 78%,
+      rgba(255, 255, 255, 0.035) 92%
+    ),
+    radial-gradient(
+      90% 60% at 0% 0%,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0) 55%
+    ),
+    radial-gradient(
+      70% 55% at 100% 100%,
+      rgba(11, 12, 15, 0.16) 0%,
+      rgba(11, 12, 15, 0) 60%
+    );
+  mix-blend-mode: screen;
+}
+
+/* Ombre de contact sous le produit — ancre physique sur la neige */
+.vitrine-contact-shadow {
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(3, 5, 9, 0.55) 0%,
+    rgba(3, 5, 9, 0.28) 45%,
+    rgba(3, 5, 9, 0) 74%
+  );
+  filter: blur(5px);
+}
+
+/* Le stage isole ses calques (compositing GPU propre) */
+.vitrine-stage {
+  isolation: isolate;
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitrine-stage [data-depth] {
+    transform: none !important;
+  }
+}
