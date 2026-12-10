@@ -61,6 +61,7 @@ export function CheckoutDialog() {
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [sentMethod, setSentMethod] = useState<PaymentMethod>("carte");
   const [sentFlow, setSentFlow] = useState<CardFlow>("lien-manuel");
+  const [sentStripeError, setSentStripeError] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("carte");
   const [form, setForm] = useState({
     name: "",
@@ -166,6 +167,7 @@ export function CheckoutDialog() {
       // Sinon : commande enregistrée, encaissement différé explicite
       setSentMethod(paymentMethod);
       setSentFlow(data.cardFlow ?? "lien-manuel");
+      setSentStripeError(data.stripeError ?? null);
       setOrderNumber(data.orderNumber);
       clear();
       if (paymentMethod === "rib") {
@@ -244,12 +246,19 @@ export function CheckoutDialog() {
                   className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
                   aria-hidden="true"
                 />
-                <p className="text-xs leading-relaxed text-amber-800">
-                  Le paiement immédiat par carte est momentanément indisponible.
-                  Votre commande est bien enregistrée — payez via le lien qui
-                  vous sera envoyé, ou contactez-nous sur WhatsApp pour payer
-                  dès maintenant.
-                </p>
+                <div>
+                  <p className="text-xs leading-relaxed text-amber-800">
+                    Le paiement immédiat par carte est momentanément indisponible.
+                    Votre commande est bien enregistrée — payez via le lien qui
+                    vous sera envoyé, ou contactez-nous sur WhatsApp pour payer
+                    dès maintenant.
+                  </p>
+                  {sentStripeError && (
+                    <p className="mt-1.5 border-t border-amber-200 pt-1.5 text-[10px] leading-relaxed text-amber-700/80">
+                      Raison technique : {sentStripeError}
+                    </p>
+                  )}
+                </div>
               </div>
             )}
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
