@@ -1,5 +1,13 @@
-import { mkdirSync, writeFileSync, unlinkSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
 import { PrismaClient } from "@prisma/client";
 
 /**
@@ -11,17 +19,18 @@ import { PrismaClient } from "@prisma/client";
  * Hostinger : DATABASE_URL mal recopiée (ex. file:///data/em.db) — le
  * dossier /data à la racine du serveur n'est pas accessible en écriture
  * pour l'application. SQLite ne peut alors ni créer ni ouvrir la base :
- * chaque enregistrement échoue (500) alors que le site s'affiche normalement.
+ * chaque enregistrement échoue (Error code 14) alors que le site
+ * s'affiche normalement.
  *
- * Correctif : avant d'instancier Prisma, on sonde le dossier cible
- * (création + écriture/suppression d'un fichier témoin). S'il n'est pas
- * inscriptible, repli AUTOMATIQUE sur <répertoire de démarrage>/data/em.db
- * (dossier de l'application, toujours inscriptible) — le site fonctionne
- * immédiatement, et /api/health affiche le repli + la cause.
- *
- * Si la variable est absente (démarrage sans les variables hPanel), repli
- * sur ./data/em.db relatif au répertoire de démarrage (absolu obligatoire :
- * Prisma résout les chemins relatifs par rapport au schéma généré).
+ * Correctif : chaîne de repli automatique —
+ *   1. DATABASE_URL telle que configurée,
+ *   2. data/em.db du répertoire de démarrage (dossier de l'application),
+ *   3. /tmp/electromaniak/em.db (dernier recours, p. ex. fs runtime readOnly).
+ * Chaque candidat est SONDé réellement : dossier inscriptible (mkdir +
+ * fichier témoin écrit/supprimé) ET, si le fichier de base existe déjà,
+ * ouvrable en lecture/écriture (cas « fichier créé par un autre
+ * utilisateur lors du build »). Le premier candidat utilisable gagne ;
+ * /api/health et les messages de commande affichent le repli + la cause.
  */
 
 /** Extrait le chemin POSIX d'une URL Prisma SQLite (file:/… ou file:///…). */
@@ -51,8 +60,37 @@ function isWritableDir(dir: string): boolean {
   }
 }
 
+/** Le chemin de base est-il utilisable ? Dossier inscriptible + fichier ouvrable. */
+function isUsableDbPath(dbPath: string): { ok: boolean; reason: string | null } {
+  const dir = dirname(dbPath);
+  if (!isWritableDir(dir)) {
+    return {
+      ok: false,
+      reason: `dossier ${dir} inexistant ou non accessible en écriture`,
+    };
+  }
+  if (existsSync(dbPath)) {
+    try {
+      // Ouvre en lecture/écriture SANS écrire : détecte un fichier de base
+      // créé par un autre utilisateur (build root) ou en lecture seule.
+      const fd = openSync(dbPath, "r+");
+      closeSync(fd);
+    } catch {
+      return {
+        ok: false,
+        reason: `fichier ${dbPath} existant mais non ouvrable en lecture/écriture (droits ?)`,
+      };
+    }
+  }
+  return { ok: true, reason: null };
+}
+
 function defaultDbUrl(): string {
   return `file:${process.cwd()}/data/em.db`;
+}
+
+function lastResortDbUrl(): string {
+  return `file:${join(tmpdir(), "electromaniak/em.db")}`;
 }
 
 export interface DbPathInfo {
@@ -64,7 +102,7 @@ export interface DbPathInfo {
   fallbackReason: string | null;
 }
 
-/** Résout DATABASE_URL une seule fois : sonde d'écriture + repli si besoin. */
+/** Résout DATABASE_URL une seule fois : sondes d'écriture + repli si besoin. */
 function resolveDbPath(): DbPathInfo {
   const requestedUrl = process.env.DATABASE_URL ?? null;
   if (!requestedUrl) {
@@ -78,20 +116,36 @@ function resolveDbPath(): DbPathInfo {
     fallbackReason: null,
   };
 
-  const configuredPath = sqliteFilePath(info.effective);
-  if (configuredPath) {
-    const dir = dirname(configuredPath);
-    if (!isWritableDir(dir)) {
-      const fallback = defaultDbUrl();
-      if (fallback !== info.effective) {
-        info.fallbackReason = `DATABASE_URL (${info.effective}) pointe vers un dossier non accessible en écriture (${dir}) — repli automatique sur ${sqliteFilePath(fallback)}`;
+  // Chaîne de repli (déduupliquée, ordre de priorité conservé)
+  const candidates = Array.from(
+    new Set([info.effective, defaultDbUrl(), lastResortDbUrl()])
+  );
+  const failures: string[] = [];
+
+  for (const url of candidates) {
+    const path = sqliteFilePath(url);
+    if (!path) break; // URL non-fichier : laissons Prisma la gérer telle quelle
+    const probe = isUsableDbPath(path);
+    if (probe.ok) {
+      if (url !== info.effective) {
+        info.fallbackReason = `DATABASE_URL (${info.effective}) inutilisable — ${
+          failures[0] ?? "dossier non accessible en écriture"
+        } — repli automatique sur ${path}`;
         console.error("[db]", info.fallbackReason);
-        process.env.DATABASE_URL = fallback;
-        info.effective = fallback;
-        isWritableDir(dirname(sqliteFilePath(fallback) ?? ""));
+        process.env.DATABASE_URL = url;
+        info.effective = url;
       }
+      return info;
     }
+    failures.push(probe.reason ?? "raison inconnue");
   }
+
+  // Aucun candidat utilisable : on garde la configuration d'origine,
+  // l'erreur sera rapportée par /api/health et le toast de commande.
+  console.error(
+    "[db] AUCUN emplacement utilisable pour la base SQLite :",
+    failures.join(" ; ")
+  );
   return info;
 }
 

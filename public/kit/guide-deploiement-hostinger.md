@@ -45,7 +45,8 @@ STRIPE_SECRET_KEY=sk_live_xxxxxxxxxxxx
    - `status:"ok"` → la base est inscriptible, le problème est ailleurs (Stripe : voir `stripe.*`).
    - `fallback` renseigné → la `DATABASE_URL` configurée est inutilisable ; `path` montre où les commandes sont réellement enregistrées (tout fonctionne, mais corrigez la variable).
    - `status:"échec"` → lire `detail` : la cause et l'action à faire y sont écrites en français.
-2. Après toute correction de variable dans hPanel → **Redeploy**, puis re-vérifier `/api/health`.
+2. Erreur visible dans le toast : `Error code 14: Unable to open the database file` → le dossier ou le fichier de base configuré n'est pas accessible en écriture (ou créé par un autre utilisateur lors d'un build). **Redeploy** : le site replie automatiquement sur un dossier inscriptible (chaîne : chemin configuré → `data/` de l'application → `/tmp` en dernier recours) et `/api/health` affiche le repli.
+3. Après toute correction de variable dans hPanel → **Redeploy**, puis re-vérifier `/api/health`.
 
 Build : `npm run build` (webpack) — Start : `npm start` (pousse le schéma SQLite puis lance le serveur standalone).
 

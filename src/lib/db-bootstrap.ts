@@ -52,8 +52,12 @@ export interface DbBootResult {
  */
 export function explainDbError(message: string): string {
   const m = message.toLowerCase();
-  if (m.includes("unable to open database file")) {
-    return `${message} → SQLite ne peut pas créer/ouvrir le fichier de base : le dossier n'existe pas ou n'est pas accessible en écriture. Corrigez DATABASE_URL dans hPanel — elle doit pointer vers un dossier de VOTRE application (ex. file:/home/u218806282/domains/electromaniak.com/data/em.db), jamais vers /data à la racine — puis Redeploy.`;
+  if (
+    (m.includes("unable to open") && m.includes("database file")) ||
+    m.includes("code 14") ||
+    m.includes("sqlite_cantopen")
+  ) {
+    return `${message} → SQLite ne peut pas ouvrir/créer le fichier de base (code 14) : le dossier n'existe pas ou n'est pas accessible en écriture, ou le fichier de base existe mais est illisible. Action : Redeploy (le site replie automatiquement sur un dossier inscriptible), puis vérifiez /api/health → database.path. Si database.status reste « échec », corrigez DATABASE_URL dans hPanel — chemin DANS votre application, ex. file:/home/u218806282/domains/electromaniak.com/data/em.db — puis Redeploy à nouveau.`;
   }
   if (m.includes("readonly") || m.includes("read-only")) {
     return `${message} → Le dossier de la base n'est pas accessible en écriture. Corrigez DATABASE_URL dans hPanel (chemin dans votre application) puis Redeploy.`;
