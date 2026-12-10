@@ -143,9 +143,16 @@ export async function pushOrderToWooCommerce(order: WooOrderInput): Promise<WooR
     return { ok: false, error: "woocommerce-non-configuré" };
   }
 
-  const budget = sleep(8000).then(() => ({ ok: false, error: "timeout" }) as WooResult);
-  const work = pushOrder(order);
-  return Promise.race([work, budget]);
+  // Filet de sécurité : la synchro ne doit JAMAIS faire échouer la prise
+  // de commande, quelle que soit l'exception.
+  try {
+    const budget = sleep(8000).then(() => ({ ok: false, error: "timeout" }) as WooResult);
+    const work = pushOrder(order);
+    return await Promise.race([work, budget]);
+  } catch (error) {
+    console.error("[woo] sync exception inattendue:", error);
+    return { ok: false, error: "woo-erreur" };
+  }
 }
 
 async function pushOrder(order: WooOrderInput): Promise<WooResult> {

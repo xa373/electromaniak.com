@@ -33,9 +33,15 @@ let client: Stripe | null = null;
 function stripeClient(): Stripe | null {
   if (!SECRET_KEY.startsWith("sk_")) return null;
   if (!client) {
-    // Sans apiVersion explicite : le SDK utilise sa version épinglée
-    // (2026-11-18.endive) — stable au redéploiement.
-    client = new Stripe(SECRET_KEY, { typescript: true });
+    try {
+      // Sans apiVersion explicite : le SDK utilise sa version épinglée
+      // (2026-11-18.endive) — stable au redéploiement.
+      client = new Stripe(SECRET_KEY, { typescript: true });
+    } catch (error) {
+      // Ne doit JAMAIS casser la prise de commande : dégradé + diagnostic.
+      console.error("[stripe] client non initialisé:", error);
+      return null;
+    }
   }
   return client;
 }
@@ -106,7 +112,7 @@ export async function createCheckoutSession(input: CheckoutInput): Promise<Check
     return {
       url: null,
       error: "stripe-non-configure",
-      detail: "STRIPE_SECRET_KEY absente des variables d'environnement du serveur.",
+      detail: "STRIPE_SECRET_KEY absente ou invalide sur le serveur.",
     };
   }
 

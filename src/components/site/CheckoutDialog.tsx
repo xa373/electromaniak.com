@@ -37,6 +37,8 @@ interface OrderResponse {
   cardFlow?: CardFlow;
   stripeError?: string | null;
   error?: string;
+  /** Message technique réel (Prisma/Stripe) renvoyé par l'API en cas d'échec. */
+  detail?: string;
 }
 
 /**
@@ -152,9 +154,20 @@ export function CheckoutDialog() {
           paymentMethod,
         }),
       });
-      const data = (await res.json()) as OrderResponse;
-      if (!res.ok || !data.ok || !data.orderNumber) {
-        throw new Error(data.error ?? "Erreur inconnue");
+      const data = await res
+        .json()
+        .then((d) => d as OrderResponse)
+        .catch(() => null); // réponse non-JSON (app en cours de redémarrage…)
+      if (!res.ok || !data?.ok || !data.orderNumber) {
+        // Message complet : cause métier + raison technique réelle —
+        // indispensable pour diagnostiquer à distance.
+        const parts: string[] = [];
+        if (data?.error) parts.push(data.error);
+        if (data?.detail) parts.push(data.detail);
+        if (parts.length === 0) {
+          parts.push(`Le serveur a répondu HTTP ${res.status || "indéterminé"}`);
+        }
+        throw new Error(parts.join(" — "));
       }
 
       // Carte + Stripe configuré → redirection vers la page de paiement hébergée
