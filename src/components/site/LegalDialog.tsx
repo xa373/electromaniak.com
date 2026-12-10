@@ -40,21 +40,21 @@ export function LegalLinks({ className = "" }: { className?: string }) {
       >
         <DialogContent
           aria-describedby={undefined}
-          className="max-h-[86svh] overflow-y-auto bg-white sm:max-w-2xl"
+          className="max-h-[86svh] overflow-y-auto bg-popover sm:max-w-2xl"
         >
           {doc && (
             <>
               <DialogHeader>
                 <div className="flex flex-wrap items-center gap-2 pr-8">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-neon/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-neon-dark">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-neon/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-neon-soft">
                     <ScrollText className="h-3.5 w-3.5" aria-hidden="true" />
                     Legal
                   </span>
-                  <span className="text-[11px] font-medium text-arena/50">
+                  <span className="text-[11px] font-medium text-foreground/50">
                     Dernière mise à jour : {doc.updated}
                   </span>
                 </div>
-                <DialogTitle className="text-left text-xl font-bold leading-snug text-arena md:text-2xl">
+                <DialogTitle className="text-left text-xl font-bold leading-snug text-foreground md:text-2xl">
                   {doc.title}
                 </DialogTitle>
                 <p className="text-sm leading-relaxed text-foreground/60">
@@ -65,7 +65,7 @@ export function LegalLinks({ className = "" }: { className?: string }) {
               <div className="space-y-5 pb-2">
                 {doc.sections.map((s) => (
                   <section key={s.heading}>
-                    <h3 className="mb-2 text-base font-bold text-arena md:text-lg">
+                    <h3 className="mb-2 text-base font-bold text-foreground md:text-lg">
                       {s.heading}
                     </h3>
                     {s.paragraphs.map((p, j) => (

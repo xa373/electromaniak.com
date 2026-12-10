@@ -71,7 +71,7 @@ export function XmasVoucher() {
     <section
       id="cheque-noel"
       aria-label="Chèque Noël de 200 CHF — bureaux et cockpits"
-      className="relative hidden overflow-hidden bg-white py-20 xmas:block lg:py-24"
+      className="relative hidden overflow-hidden py-20 xmas:block lg:py-24"
     >
       {/* Barres d'alliance rouge-vert à ronds blancs — haut et bas de section */}
       <div aria-hidden="true" className="xmas-alliance-bar absolute inset-x-0 top-0 h-2.5" />
@@ -93,7 +93,7 @@ export function XmasVoucher() {
             <div className="voucher-float" style={{ transformStyle: "preserve-3d" }}>
               <div
                 ref={tiltRef}
-                className="tilt-host relative overflow-hidden rounded-2xl border border-arena/12 bg-white shadow-[0_24px_60px_-18px_rgba(126,36,49,0.35),0_6px_18px_-8px_rgba(11,12,15,0.18)] transition-transform duration-300 ease-out"
+                className="tilt-host relative overflow-hidden rounded-2xl border border-arena/12 bg-white shadow-[0_30px_70px_-20px_rgba(0,0,0,0.6),0_10px_30px_-10px_rgba(192,40,51,0.4)] transition-transform duration-300 ease-out"
               >
                 {/* Barre d'alliance + lisière sucre d'orge */}
                 <div aria-hidden="true" className="xmas-alliance-bar h-4 w-full" />
@@ -187,12 +187,12 @@ export function XmasVoucher() {
 
           {/* ——— Contenu + formulaire e-mail ——— */}
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-dark xmas:text-sapin">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon">
               Offre de Noël — durée limitée
             </p>
-            <h2 className="mt-3 text-3xl font-bold leading-tight text-arena md:text-4xl">
+            <h2 className="mt-3 text-3xl font-bold leading-tight text-foreground md:text-4xl">
               Un chèque de{" "}
-              <span className="text-neon-dark xmas:text-sapin">200&nbsp;CHF</span>{" "}
+              <span className="text-neon">200&nbsp;CHF</span>{" "}
               pour vos bureaux et cockpits
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-foreground/70 md:text-base">
@@ -207,14 +207,14 @@ export function XmasVoucher() {
             {status === "sent" ? (
               <div
                 role="status"
-                className="mt-7 flex max-w-xl items-start gap-3 rounded-2xl border border-sapin/40 bg-sapin-soft/60 p-5"
+                className="mt-7 flex max-w-xl items-start gap-3 rounded-2xl border border-sapin/50 bg-sapin/20 p-5"
               >
                 <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-sapin" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-semibold text-arena">
+                  <p className="text-sm font-semibold text-white">
                     Votre chèque est réservé !
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-arena/70">
+                  <p className="mt-1 text-xs leading-relaxed text-white/75">
                     Il arrive à l&apos;adresse <strong>{email.trim()}</strong> sous
                     24&nbsp;h — pensez à vérifier vos indésirables. Une question ?
                     Écrivez-nous sur WhatsApp.
@@ -236,7 +236,7 @@ export function XmasVoucher() {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="votre@email.ch"
                       autoComplete="email"
-                      className="min-h-[44px] border-arena/20 focus-visible:ring-neon"
+                      className="min-h-[44px] focus-visible:ring-neon"
                     />
                     {/* Honeypot anti-spam — champ invisible pour les humains */}
                     <input

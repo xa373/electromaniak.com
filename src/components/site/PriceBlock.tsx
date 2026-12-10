@@ -39,7 +39,7 @@ export function PriceBlock({
   const subColor = isDark ? "text-white/55" : "text-foreground/55";
   const outlineBtn = isDark
     ? "border-white/25 text-white hover:border-neon/60 hover:text-neon-soft"
-    : "border-arena/25 text-arena hover:border-neon/60 hover:text-neon-dark";
+    : "border-white/25 text-foreground hover:border-neon/60 hover:text-neon";
 
   const discount = discountPercent(product.priceCents, product.compareAtCents);
 

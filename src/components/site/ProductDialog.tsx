@@ -136,7 +136,7 @@ export function ProductDialog() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 {product.badge && (
-                  <span className="rounded-full bg-neon/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-neon-dark">
+                  <span className="rounded-full bg-neon/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-neon">
                     {BADGE_LABELS[product.badge]}
                   </span>
                 )}
@@ -148,7 +148,7 @@ export function ProductDialog() {
                       : "Meubles gaming"}
                 </span>
               </div>
-              <h2 className="mt-2 text-2xl font-bold leading-tight text-arena md:text-3xl">
+              <h2 className="mt-2 text-2xl font-bold leading-tight text-foreground md:text-3xl">
                 {product.name}
               </h2>
             </div>
@@ -175,7 +175,7 @@ export function ProductDialog() {
                       className={`flex h-9 w-9 items-center justify-center rounded-full border-2 transition-all ${
                         active
                           ? "border-neon ring-2 ring-neon/30"
-                          : "border-arena/15 hover:border-neon/50"
+                          : "border-white/20 hover:border-neon/50"
                       }`}
                     >
                       <span
@@ -196,7 +196,7 @@ export function ProductDialog() {
             <PriceBlock
               product={product}
               variantName={variantName}
-              tone="light"
+              tone="dark"
               showSeoDef={false}
               showDetailsButton={false}
               qty={qty}
@@ -220,18 +220,18 @@ export function ProductDialog() {
                   type="button"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                   aria-label="Retirer une unité"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-arena/15 text-arena transition-colors hover:border-neon/50"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-foreground transition-colors hover:border-neon/50"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span aria-live="polite" className="w-9 text-center text-sm font-semibold text-arena">
+                <span aria-live="polite" className="w-9 text-center text-sm font-semibold text-foreground">
                   {qty}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQty((q) => Math.min(9, q + 1))}
                   aria-label="Ajouter une unité"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-arena/15 text-arena transition-colors hover:border-neon/50"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-foreground transition-colors hover:border-neon/50"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -254,14 +254,14 @@ export function ProductDialog() {
             </ul>
 
             {/* Specs en dl */}
-            <dl className="divide-y divide-arena/10 overflow-hidden rounded-xl border border-arena/10">
+            <dl className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10">
               {product.specs.map((spec) => (
                 <div
                   key={spec.label}
                   className="flex items-center justify-between gap-4 px-4 py-2.5 text-sm"
                 >
                   <dt className="text-muted-foreground">{spec.label}</dt>
-                  <dd className="text-right font-medium text-arena">{spec.value}</dd>
+                  <dd className="text-right font-medium text-foreground">{spec.value}</dd>
                 </div>
               ))}
             </dl>
@@ -279,7 +279,7 @@ export function ProductDialog() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-whatsapp/60 px-6 py-3 text-sm font-semibold text-whatsapp-text transition-colors hover:bg-whatsapp/10"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-whatsapp/50 px-6 py-3 text-sm font-semibold text-whatsapp-light transition-colors hover:bg-whatsapp/10"
               >
                 <WhatsAppGlyph className="h-4 w-4" />
                 Commander par WhatsApp

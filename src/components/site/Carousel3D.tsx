@@ -220,7 +220,7 @@ export function Carousel3D() {
     <section
       id="boutique"
       aria-label="La collection en rotation — carrousel 3D"
-      className="relative overflow-hidden border-y border-arena/[0.06] bg-white py-20 lg:py-24"
+      className="relative overflow-hidden border-y border-white/[0.06] bg-white/[0.02] py-20 lg:py-24"
     >
       {/* Halo radial néon derrière l'anneau */}
       <div
@@ -228,15 +228,15 @@ export function Carousel3D() {
         className="pointer-events-none absolute left-1/2 top-[52%] h-[min(84vw,720px)] w-[min(84vw,720px)] -translate-x-1/2 -translate-y-1/2"
         style={{
           background:
-            "radial-gradient(circle, rgba(46,232,110,0.12) 0%, rgba(46,232,110,0.04) 40%, transparent 70%)",
+            "radial-gradient(circle, rgba(232,50,60,0.12) 0%, rgba(232,50,60,0.04) 40%, transparent 70%)",
         }}
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-neon-dark">
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-neon">
           Carrousel 3D
         </p>
-        <h2 className="mt-3 text-center text-3xl font-bold text-arena md:text-4xl">
+        <h2 className="mt-3 text-center text-3xl font-bold text-foreground md:text-4xl">
           La collection en rotation
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-center text-sm text-foreground/60 md:text-base">
@@ -288,7 +288,7 @@ export function Carousel3D() {
               >
                 {/* Face avant */}
                 <div
-                  className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-arena/10 bg-white shadow-[0_10px_30px_rgba(11,12,15,0.07)] transition-colors hover:border-neon/40"
+                  className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#15171C] shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-colors hover:border-neon/40"
                   style={{ backfaceVisibility: "hidden" }}
                 >
                   <ProductImage
@@ -303,17 +303,17 @@ export function Carousel3D() {
                     <div className="flex items-center justify-center gap-2">
                       <span
                         aria-hidden="true"
-                        className="h-2.5 w-2.5 rounded-full border border-arena/20"
+                        className="h-2.5 w-2.5 rounded-full border border-white/25"
                         style={{ background: card.hex }}
                       />
-                      <span className="truncate text-xs font-medium text-arena/85">
+                      <span className="truncate text-xs font-medium text-foreground/85">
                         {card.variantName}
                       </span>
                     </div>
                     <p className="truncate text-[11px] leading-tight text-foreground/55">
                       {card.productName}
                     </p>
-                    <p className="text-sm font-semibold text-neon-dark">
+                    <p className="text-sm font-semibold text-neon">
                       {formatChf(card.priceCents)}
                     </p>
                   </div>
@@ -339,7 +339,7 @@ export function Carousel3D() {
             type="button"
             onClick={() => snapBy(-1)}
             aria-label="Produit précédent"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-arena/15 text-arena/70 transition-colors hover:border-neon/60 hover:text-neon-dark"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground/70 transition-colors hover:border-neon/60 hover:text-neon"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -356,7 +356,7 @@ export function Carousel3D() {
                 className={`h-2 rounded-full transition-all duration-300 ${
                   i === activeIndex
                     ? "w-6 bg-neon"
-                    : "w-2 bg-arena/15 hover:bg-arena/35"
+                    : "w-2 bg-white/15 hover:bg-white/35"
                 }`}
               />
             ))}
@@ -366,7 +366,7 @@ export function Carousel3D() {
             type="button"
             onClick={() => snapBy(1)}
             aria-label="Produit suivant"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-arena/15 text-arena/70 transition-colors hover:border-neon/60 hover:text-neon-dark"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground/70 transition-colors hover:border-neon/60 hover:text-neon"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -377,11 +377,11 @@ export function Carousel3D() {
           key={active.id}
           className="mt-8 flex flex-col items-center gap-3 text-center"
         >
-          <p className="text-sm font-semibold text-arena md:text-base">
+          <p className="text-sm font-semibold text-foreground md:text-base">
             {active.productName}{" "}
             <span className="text-foreground/55">— {active.variantName}</span>
           </p>
-          <p className="text-lg font-semibold text-neon-dark">
+          <p className="text-lg font-semibold text-neon">
             {formatChf(active.priceCents)}
           </p>
           <button

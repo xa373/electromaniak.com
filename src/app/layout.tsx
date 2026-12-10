@@ -64,7 +64,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFFFFF",
+  themeColor: "#0B0C0F",
   width: "device-width",
   initialScale: 1,
 };
@@ -96,7 +96,7 @@ export default function RootLayout({
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${poppins.variable} xmas`}
+      className={`${poppins.variable} xmas dark`}
     >
       <head>
         {/* Balise Google GTM — copiée après <head> comme demandé */}
@@ -104,13 +104,13 @@ export default function RootLayout({
           {gtmInline}
         </Script>
       </head>
-      <body className="antialiased bg-white text-foreground">
+      <body className="antialiased bg-background text-foreground">
         {children}
         <Toaster
           position="bottom-center"
           toastOptions={{
             classNames: {
-              toast: "rounded-xl border-neon/40 text-arena",
+              toast: "rounded-xl border-neon/40 text-foreground",
             },
           }}
         />

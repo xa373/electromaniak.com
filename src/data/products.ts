@@ -58,7 +58,7 @@ export interface Product {
 }
 
 /* ————————————————————————————————————————————————
-   THÈMES DE SECTIONS (fonds blancs alternés, produits incrustés)
+   THÈMES DE SECTIONS (obsidienne alternée, produits incrustés)
 ———————————————————————————————————————————————— */
 
 export type ThemeKey =
@@ -77,7 +77,7 @@ export interface SectionTheme {
   body: string;
   trait: string;
   ghost: string;
-  /** true = pastilles dégradé néon clair (#8FF7B4→#2EE86E), false = foncé (#26B45C→#0F8A45) */
+  /** true = blocs prix/pastilles en variante claire (fond sombre) */
   dark: boolean;
   /** Voile radial optionnel posé au-dessus du fond */
   vignette?: string;
@@ -85,58 +85,58 @@ export interface SectionTheme {
 
 export const themes: Record<ThemeKey, SectionTheme> = {
   PEARL: {
-    bg: "#FFFFFF",
-    kicker: "#0F8A45",
-    title: "#0B0C0F",
-    body: "rgba(11,12,15,0.66)",
-    trait: "rgba(15,138,69,0.75)",
-    ghost: "rgba(11,12,15,0.05)",
-    dark: false,
+    bg: "#0B0C0F",
+    kicker: "#E8323C",
+    title: "#F2EFE8",
+    body: "rgba(242,239,232,0.66)",
+    trait: "rgba(232,50,60,0.75)",
+    ghost: "rgba(255,255,255,0.045)",
+    dark: true,
   },
   CARBONE: {
-    bg: "#FAFAF8",
-    kicker: "#0F8A45",
-    title: "#0B0C0F",
-    body: "rgba(11,12,15,0.66)",
-    trait: "rgba(15,138,69,0.75)",
-    ghost: "rgba(11,12,15,0.05)",
-    dark: false,
+    bg: "#101114",
+    kicker: "#E8323C",
+    title: "#F2EFE8",
+    body: "rgba(242,239,232,0.66)",
+    trait: "rgba(232,50,60,0.75)",
+    ghost: "rgba(255,255,255,0.045)",
+    dark: true,
   },
   NEON: {
-    bg: "#FFFFFF",
-    kicker: "#0F8A45",
-    title: "#0B0C0F",
-    body: "rgba(11,12,15,0.66)",
-    trait: "rgba(15,138,69,0.75)",
-    ghost: "rgba(11,12,15,0.05)",
-    dark: false,
+    bg: "#0B0C0F",
+    kicker: "#E8323C",
+    title: "#F2EFE8",
+    body: "rgba(242,239,232,0.66)",
+    trait: "rgba(232,50,60,0.75)",
+    ghost: "rgba(255,255,255,0.045)",
+    dark: true,
   },
   STEEL: {
-    bg: "#FAFAF8",
-    kicker: "#0F8A45",
-    title: "#0B0C0F",
-    body: "rgba(11,12,15,0.66)",
-    trait: "rgba(15,138,69,0.75)",
-    ghost: "rgba(11,12,15,0.05)",
-    dark: false,
+    bg: "#101114",
+    kicker: "#E8323C",
+    title: "#F2EFE8",
+    body: "rgba(242,239,232,0.66)",
+    trait: "rgba(232,50,60,0.75)",
+    ghost: "rgba(255,255,255,0.045)",
+    dark: true,
   },
   VERRE: {
-    bg: "#FFFFFF",
-    kicker: "#0F8A45",
-    title: "#0B0C0F",
-    body: "rgba(11,12,15,0.66)",
-    trait: "rgba(15,138,69,0.75)",
-    ghost: "rgba(11,12,15,0.05)",
-    dark: false,
+    bg: "#0B0C0F",
+    kicker: "#E8323C",
+    title: "#F2EFE8",
+    body: "rgba(242,239,232,0.66)",
+    trait: "rgba(232,50,60,0.75)",
+    ghost: "rgba(255,255,255,0.045)",
+    dark: true,
   },
   SILHOUET: {
-    bg: "#FAFAF8",
-    kicker: "#0F8A45",
-    title: "#0B0C0F",
-    body: "rgba(11,12,15,0.66)",
-    trait: "rgba(15,138,69,0.75)",
-    ghost: "rgba(11,12,15,0.05)",
-    dark: false,
+    bg: "#101114",
+    kicker: "#E8323C",
+    title: "#F2EFE8",
+    body: "rgba(242,239,232,0.66)",
+    trait: "rgba(232,50,60,0.75)",
+    ghost: "rgba(255,255,255,0.045)",
+    dark: true,
   },
 };
 
@@ -879,7 +879,7 @@ export const carouselCards = sections.map((s) => {
     productSlug: s.productSlug,
     productName: product?.name ?? s.variantName,
     variantName: s.variantName,
-    hex: variant?.hex ?? "#2EE86E",
+    hex: variant?.hex ?? "#C02833",
     image: variant?.image,
     priceCents: product?.priceCents ?? 0,
   };

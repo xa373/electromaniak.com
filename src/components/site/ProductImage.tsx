@@ -12,7 +12,7 @@ import { useState } from "react";
 export function ProductImage({
   src,
   alt,
-  hex = "#2EE86E",
+  hex = "#C02833",
   label,
   className = "",
   size = "lg",

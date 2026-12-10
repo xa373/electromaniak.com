@@ -17,13 +17,13 @@ export function Advantages() {
     <section
       id="avantages"
       aria-label="Pourquoi choisir ElectroManiak — avantages"
-      className="bg-white py-20 lg:py-24"
+      className="py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-neon-dark">
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-neon">
           Avantages
         </p>
-        <h2 className="mt-3 text-center text-3xl font-bold text-arena md:text-4xl">
+        <h2 className="mt-3 text-center text-3xl font-bold text-foreground md:text-4xl">
           Pourquoi choisir ElectroManiak
         </h2>
 
@@ -53,9 +53,9 @@ function AdvantageCard({
       className="glass-card tilt-host relative p-6"
     >
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-neon/15">
-        <Icon className="h-6 w-6 text-neon-dark" aria-hidden="true" />
+        <Icon className="h-6 w-6 text-neon" aria-hidden="true" />
       </span>
-      <h3 className="mt-4 text-base font-semibold text-arena">
+      <h3 className="mt-4 text-base font-semibold text-foreground">
         {adv.title}
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-foreground/60">

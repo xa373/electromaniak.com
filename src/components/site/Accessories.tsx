@@ -92,7 +92,7 @@ function AccessoryCard({ product }: { product: Product }) {
                   className={`h-2 rounded-full transition-all ${
                     i === photoIndex
                       ? "w-6 bg-neon"
-                      : "w-2 bg-arena/20 hover:bg-neon/60"
+                      : "w-2 bg-white/25 hover:bg-neon/70"
                   }`}
                 />
               ))}
@@ -113,7 +113,7 @@ function AccessoryCard({ product }: { product: Product }) {
 
       {/* Contenu */}
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-sm font-semibold leading-snug text-arena">
+        <h3 className="text-sm font-semibold leading-snug text-foreground">
           {product.name}
         </h3>
         <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-foreground/55">
@@ -121,7 +121,7 @@ function AccessoryCard({ product }: { product: Product }) {
         </p>
 
         <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-lg font-bold text-neon-dark">
+          <span className="text-lg font-bold text-neon">
             {formatChf(product.priceCents)}
           </span>
           {product.compareAtCents && (
@@ -132,7 +132,7 @@ function AccessoryCard({ product }: { product: Product }) {
         </div>
 
         {mounted && product.stock <= 20 && (
-          <p className="mt-1 text-[11px] font-medium text-arena/50">
+          <p className="mt-1 text-[11px] font-medium text-foreground/50">
             {product.stock} en stock — expédié sous 48 h
           </p>
         )}
@@ -151,7 +151,7 @@ function AccessoryCard({ product }: { product: Product }) {
             type="button"
             onClick={() => openProduct(product.slug)}
             aria-label={`Voir la fiche ${product.name}`}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-arena/25 px-4 py-2.5 text-sm font-semibold text-arena transition-colors hover:border-neon hover:text-neon-dark"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/25 px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-neon hover:text-neon"
           >
             Fiche
           </button>
@@ -177,15 +177,15 @@ export function Accessories() {
     <section
       id="accessoires"
       aria-label="Accessoires gaming"
-      className="bg-white py-20 lg:py-24"
+      className="py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* En-tête */}
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-dark">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon">
             /08 — Accessoires
           </p>
-          <h2 className="mt-3 text-3xl font-bold text-arena md:text-4xl">
+          <h2 className="mt-3 text-3xl font-bold text-foreground md:text-4xl">
             Complétez votre station
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-foreground/60 md:text-base">

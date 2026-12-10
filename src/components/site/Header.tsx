@@ -123,7 +123,7 @@ function SearchDialog() {
           variant="ghost"
           size="icon"
           aria-label="Rechercher un produit"
-          className="text-arena/70 hover:bg-arena/5 hover:text-neon-dark"
+          className="text-white/70 hover:bg-white/10 hover:text-white"
         >
           <Search className="h-5 w-5" />
         </Button>
@@ -133,7 +133,7 @@ function SearchDialog() {
         className="bg-popover sm:max-w-lg"
       >
         <DialogHeader>
-          <DialogTitle className="text-arena">Rechercher un produit</DialogTitle>
+          <DialogTitle className="text-foreground">Rechercher un produit</DialogTitle>
         </DialogHeader>
         <Input
           autoFocus
@@ -141,7 +141,7 @@ function SearchDialog() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cockpit, bureau, meuble gaming…"
           aria-label="Votre recherche"
-          className="border-arena/20 focus-visible:ring-neon"
+          className="focus-visible:ring-neon"
         />
         <div className="max-h-80 min-w-0 space-y-1 overflow-y-auto" role="listbox" aria-label="Résultats">
           {results.length === 0 && query.trim().length > 1 && (
@@ -159,7 +159,7 @@ function SearchDialog() {
                 openProduct(p.slug);
                 setSearchOpen(false);
               }}
-              className="flex w-full items-center gap-3 rounded-xl border border-transparent p-2 text-left transition-colors hover:border-neon/40 hover:bg-steel/60"
+              className="flex w-full items-center gap-3 rounded-xl border border-transparent p-2 text-left transition-colors hover:border-neon/40 hover:bg-white/10"
             >
               <ProductImage
                 src={p.variants[0]?.image}
@@ -167,17 +167,17 @@ function SearchDialog() {
                 label={p.name}
                 alt={p.name}
                 size="sm"
-                className="h-14 w-14 shrink-0 rounded-lg bg-steel"
+                className="h-14 w-14 shrink-0 rounded-lg bg-white/10"
               />
               <span className="min-w-0 flex-1">
-                <span className="block line-clamp-1 text-sm font-medium text-arena">
+                <span className="block line-clamp-1 text-sm font-medium text-foreground">
                   {p.name}
                 </span>
                 <span className="block line-clamp-1 text-xs text-muted-foreground">
                   {p.variants.map((v) => v.name).join(" · ")}
                 </span>
               </span>
-              <span className="text-sm font-semibold text-neon-dark">
+              <span className="text-sm font-semibold text-neon">
                 {formatChf(p.priceCents)}
               </span>
             </button>
@@ -197,7 +197,7 @@ function LanguageMenu({ compact = false }: { compact?: boolean }) {
           variant="ghost"
           size={compact ? "sm" : "sm"}
           aria-label="Choisir la langue de l'interface"
-          className="gap-1.5 px-2 text-arena/70 hover:bg-arena/5 hover:text-neon-dark"
+          className="gap-1.5 px-2 text-white/70 hover:bg-white/10 hover:text-white"
         >
           <Globe className="h-4 w-4" />
           <span className="text-xs font-semibold tracking-wide">{current}</span>
@@ -242,18 +242,18 @@ export function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      {/* Bandeau promo — se replie au défilement */}
+      {/* Bandeau promo TRANSPARENTE — verre foncé, liserés sucre d'orge conservés */}
       <div
         className={`overflow-hidden transition-all duration-300 ${
           scrolled ? "max-h-0" : "max-h-9"
         }`}
         aria-hidden={scrolled}
       >
-        <div className="relative flex h-9 items-center justify-center gap-2 bg-gradient-to-r from-neon-dark via-neon to-neon-dark px-4 text-arena xmas:from-sapin-dark xmas:via-neon xmas:to-sapin xmas:text-white">
+        <div className="relative flex h-9 items-center justify-center gap-2 bg-[#050507]/40 px-4 text-white backdrop-blur-md">
           {/* Édition Noël — ronds blancs + lisières sucre d'orge (barres blanches) */}
           <span
             aria-hidden="true"
-            className="xmas-dots pointer-events-none absolute inset-0 opacity-45 xmas:block"
+            className="xmas-dots pointer-events-none absolute inset-0 opacity-40 xmas:block"
           />
           <span
             aria-hidden="true"
@@ -264,7 +264,7 @@ export function Header() {
             className="xmas-stripes absolute inset-x-0 bottom-0 h-[3px] bg-[#C02833] opacity-80 xmas:block"
           />
           <Snowflake
-            className="relative h-3.5 w-3.5 shrink-0 xmas:text-white"
+            className="relative h-3.5 w-3.5 shrink-0"
             aria-hidden="true"
           />
           <p className="relative truncate text-[11px] font-medium tracking-wide md:text-xs">
@@ -292,22 +292,18 @@ export function Header() {
         </div>
       </div>
 
-      {/* Nav */}
+      {/* Nav — entête incrusté : voile dégradé permanent, JAMAIS de barre blanche */}
       <nav
         aria-label="Navigation principale"
-        className={`transition-colors duration-300 ${
-          scrolled
-            ? "border-b border-arena/10 bg-white/95 backdrop-blur-md"
-            : "border-b border-transparent bg-transparent"
-        }`}
+        className="bg-gradient-to-b from-[#050507]/70 via-[#050507]/30 to-transparent"
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:pl-[72px] lg:pr-[60px]">
           <Link
             href="#accueil"
             aria-label="ElectroManiak — retour en haut de page"
-            className="shrink-0"
+            className="shrink-0 drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]"
           >
-            <Logo tone="dark" />
+            <Logo tone="light" />
           </Link>
 
           {/* Liens centre */}
@@ -316,7 +312,7 @@ export function Header() {
               <li key={l.label}>
                 <a
                   href={l.href}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-arena/75 transition-colors hover:bg-arena/5 hover:text-neon-dark"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-white/75 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] transition-colors hover:bg-white/10 hover:text-white"
                 >
                   {l.label}
                 </a>
@@ -337,12 +333,12 @@ export function Header() {
               size="icon"
               onClick={() => setCartOpen(true)}
               aria-label={`Ouvrir le panier (${count} article${count > 1 ? "s" : ""})`}
-              className="relative text-arena/70 hover:bg-arena/5 hover:text-neon-dark"
+              className="relative text-white/70 hover:bg-white/10 hover:text-white"
             >
               <ShoppingCart className="h-5 w-5" />
               {mounted && count > 0 && (
                 <span
-                  className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-neon px-1 text-[11px] font-bold text-arena"
+                  className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-neon px-1 text-[11px] font-bold text-white shadow-[0_0_12px_rgba(232,50,60,0.5)]"
                   aria-hidden="true"
                 >
                   {count}
@@ -352,7 +348,7 @@ export function Header() {
 
             <a
               href="#boutique"
-              className="hidden min-h-[44px] items-center rounded-xl bg-neon px-5 py-2.5 text-sm font-semibold text-arena transition-colors hover:bg-neon-soft md:inline-flex"
+              className="hidden min-h-[44px] items-center rounded-xl bg-neon px-5 py-2.5 text-sm font-semibold text-arena shadow-[0_8px_24px_-10px_rgba(232,50,60,0.7)] transition-colors hover:bg-neon-soft md:inline-flex"
             >
               Boutique
             </a>
@@ -364,19 +360,19 @@ export function Header() {
                   variant="ghost"
                   size="icon"
                   aria-label="Ouvrir le menu"
-                  className="text-arena/70 hover:bg-arena/5 hover:text-neon-dark lg:hidden"
+                  className="text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
                 >
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
               <SheetContent
                 side="right"
-                className="flex h-full w-[86vw] max-w-sm flex-col border-l border-arena/10 bg-white"
+                className="flex h-full w-[86vw] max-w-sm flex-col border-l border-white/10 bg-[#101114]"
               >
-                <SheetHeader className="border-b border-arena/10 pb-4 text-left">
+                <SheetHeader className="border-b border-white/10 pb-4 text-left">
                   <SheetTitle asChild>
                     <div>
-                      <Logo tone="dark" />
+                      <Logo tone="light" />
                     </div>
                   </SheetTitle>
                 </SheetHeader>
@@ -387,7 +383,7 @@ export function Header() {
                         <a
                           href={l.href}
                           onClick={() => setMobileOpen(false)}
-                          className="flex min-h-[44px] items-center rounded-xl px-4 text-base font-medium text-arena/85 transition-colors hover:bg-arena/5 hover:text-neon-dark"
+                          className="flex min-h-[44px] items-center rounded-xl px-4 text-base font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
                         >
                           {l.label}
                         </a>
@@ -395,7 +391,7 @@ export function Header() {
                     ))}
                   </ul>
                 </nav>
-                <div className="space-y-3 border-t border-arena/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <div className="space-y-3 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                   <LanguageMenu compact />
                   <a
                     href="#boutique"
@@ -408,7 +404,7 @@ export function Header() {
                     href={site.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-whatsapp/50 px-5 py-2.5 text-sm font-semibold text-whatsapp-text transition-colors hover:bg-whatsapp/10"
+                    className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-whatsapp/50 px-5 py-2.5 text-sm font-semibold text-whatsapp-light transition-colors hover:bg-whatsapp/10"
                   >
                     Nous écrire sur WhatsApp
                   </a>

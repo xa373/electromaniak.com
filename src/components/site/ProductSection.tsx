@@ -21,7 +21,7 @@ export function ProductSection({ section }: { section: SectionConfig }) {
   const product = productsBySlug[section.productSlug];
 
   const variant = sectionVariant(section);
-  const hex = variant?.hex ?? "#2EE86E";
+  const hex = variant?.hex ?? "#E8323C";
 
   /** Galerie visible directement dans la section (sans ouvrir la fiche) :
    *  photo de la variante + galerie additionnelle du produit. */
@@ -41,9 +41,11 @@ export function ProductSection({ section }: { section: SectionConfig }) {
     setPhotoIndex((i) => (i - 1 + gallery.length) % gallery.length);
   const goNext = () => setPhotoIndex((i) => (i + 1) % gallery.length);
 
+  // Puces features — dégradé « rouge cadeau » (identique quel que soit le tone,
+  // tous les thèmes products.ts sont désormais dark)
   const bulletGradient = theme.dark
-    ? "bg-gradient-to-r from-neon-soft to-neon"
-    : "bg-gradient-to-r from-neon to-neon-dark";
+    ? "bg-gradient-to-r from-[#F0585F] via-[#C02833] via-60% to-[#8E1521]"
+    : "bg-gradient-to-r from-[#F0585F] via-[#C02833] via-60% to-[#8E1521]";
 
   return (
     <section
@@ -62,9 +64,9 @@ export function ProductSection({ section }: { section: SectionConfig }) {
       )}
 
       {/* Lignes verticales décoratives — le produit est incrusté dans la grille */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/4 hidden border-l border-arena/[0.06] lg:block" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-2/4 hidden border-l border-arena/[0.06] lg:block" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3/4 hidden border-l border-arena/[0.06] lg:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/4 hidden border-l border-white/[0.06] lg:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-2/4 hidden border-l border-white/[0.06] lg:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3/4 hidden border-l border-white/[0.06] lg:block" />
 
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
         <div
@@ -143,7 +145,7 @@ export function ProductSection({ section }: { section: SectionConfig }) {
                           className={`h-2 rounded-full transition-all focus-visible:outline-neon ${
                             i === photoIndex
                               ? "w-6 bg-neon"
-                              : "w-2 bg-arena/20 hover:bg-neon/60"
+                              : "w-2 bg-white/25 hover:bg-neon/70"
                           }`}
                         />
                       ))}
@@ -166,7 +168,7 @@ export function ProductSection({ section }: { section: SectionConfig }) {
               >
                 {section.caption}
                 {hasPager && (
-                  <span className="ml-2 font-semibold text-neon-dark">
+                  <span className="ml-2 font-semibold text-neon">
                     {photoIndex + 1}/{gallery.length}
                   </span>
                 )}

@@ -214,7 +214,7 @@ export function CheckoutDialog() {
         className="max-h-[92vh] overflow-y-auto rounded-2xl border-neon/25 bg-card sm:max-w-lg"
       >
         <DialogHeader>
-          <DialogTitle className="text-arena">Finaliser la commande</DialogTitle>
+          <DialogTitle className="text-foreground">Finaliser la commande</DialogTitle>
           <p className="mt-1 text-sm text-muted-foreground">
             Payez par carte bancaire (Stripe) ou par virement — confirmation
             par e-mail sous 24 h.
@@ -224,8 +224,8 @@ export function CheckoutDialog() {
         {redirecting ? (
           /* ——— Redirection Stripe en cours ——— */
           <div className="flex flex-col items-center gap-4 py-10 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-neon-dark" aria-hidden="true" />
-            <h3 className="text-lg font-bold text-arena">
+            <Loader2 className="h-8 w-8 animate-spin text-neon" aria-hidden="true" />
+            <h3 className="text-lg font-bold text-foreground">
               Redirection vers le paiement sécurisé Stripe…
             </h3>
             <p className="max-w-sm text-sm text-muted-foreground">
@@ -237,13 +237,13 @@ export function CheckoutDialog() {
           /* ——— État succès ——— */
           <div className="flex flex-col items-center gap-4 py-6 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-neon/15">
-              <BadgeCheck className="h-8 w-8 text-neon-dark" aria-hidden="true" />
+              <BadgeCheck className="h-8 w-8 text-neon" aria-hidden="true" />
             </span>
-            <h3 className="text-xl font-bold text-arena">Commande confirmée !</h3>
+            <h3 className="text-xl font-bold text-foreground">Commande confirmée !</h3>
             <p className="text-sm text-muted-foreground">
               Votre numéro de commande :
             </p>
-            <p className="rounded-lg border border-neon/40 bg-neon/10 px-4 py-2 font-mono text-lg font-semibold tracking-wider text-neon-dark">
+            <p className="rounded-lg border border-neon/40 bg-neon/10 px-4 py-2 font-mono text-lg font-semibold tracking-wider text-neon-soft">
               {orderNumber}
             </p>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -258,21 +258,21 @@ export function CheckoutDialog() {
             {sentMethod === "carte" && sentFlow === "lien-manuel" && (
               <div
                 role="status"
-                className="flex max-w-sm items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-left"
+                className="flex max-w-sm items-start gap-2.5 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-left"
               >
                 <TriangleAlert
-                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="text-xs leading-relaxed text-amber-800">
+                  <p className="text-xs leading-relaxed text-amber-200">
                     Le paiement immédiat par carte est momentanément indisponible.
                     Votre commande est bien enregistrée — payez via le lien qui
                     vous sera envoyé, ou contactez-nous sur WhatsApp pour payer
                     dès maintenant.
                   </p>
                   {sentStripeError && (
-                    <p className="mt-1.5 border-t border-amber-200 pt-1.5 text-[10px] leading-relaxed text-amber-700/80">
+                    <p className="mt-1.5 border-t border-amber-400/30 pt-1.5 text-[10px] leading-relaxed text-amber-300/80">
                       Raison technique : {sentStripeError}
                     </p>
                   )}
@@ -282,13 +282,13 @@ export function CheckoutDialog() {
             {sentVoucher && (
               <div
                 role="status"
-                className="flex max-w-sm items-start gap-2.5 rounded-xl border border-sapin/45 bg-sapin-soft/70 p-3 text-left"
+                className="flex max-w-sm items-start gap-2.5 rounded-xl border border-sapin/50 bg-sapin/20 p-3 text-left"
               >
                 <Gift
                   className="mt-0.5 h-4 w-4 shrink-0 text-sapin"
                   aria-hidden="true"
                 />
-                <p className="text-xs leading-relaxed text-arena/80">
+                <p className="text-xs leading-relaxed text-white/75">
                   Chèque Noël de 200&nbsp;CHF — bureaux &amp; cockpits : il vous
                   sera envoyé par e-mail avec la confirmation de votre commande.
                 </p>
@@ -311,7 +311,7 @@ export function CheckoutDialog() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="min-h-[44px] rounded-xl border border-arena/20 px-6 py-2.5 text-sm font-semibold text-arena transition-colors hover:border-neon/60"
+              className="min-h-[44px] rounded-xl border border-white/20 px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-neon/60"
             >
               Retour à la boutique
             </button>
@@ -328,7 +328,7 @@ export function CheckoutDialog() {
                   value={form.name}
                   onChange={(e) => set("name")(e.target.value)}
                   placeholder="Claire Martin"
-                  className="border-arena/20 focus-visible:ring-neon"
+                  className="focus-visible:ring-neon"
                 />
               </div>
               <div className="space-y-1.5">
@@ -340,7 +340,7 @@ export function CheckoutDialog() {
                   value={form.email}
                   onChange={(e) => set("email")(e.target.value)}
                   placeholder="claire@exemple.ch"
-                  className="border-arena/20 focus-visible:ring-neon"
+                  className="focus-visible:ring-neon"
                 />
               </div>
             </div>
@@ -353,7 +353,7 @@ export function CheckoutDialog() {
                 value={form.phone}
                 onChange={(e) => set("phone")(e.target.value)}
                 placeholder="+41 79 000 00 00"
-                className="border-arena/20 focus-visible:ring-neon"
+                className="focus-visible:ring-neon"
               />
             </div>
 
@@ -365,7 +365,7 @@ export function CheckoutDialog() {
                 value={form.address}
                 onChange={(e) => set("address")(e.target.value)}
                 placeholder="Rue du Lac 5"
-                className="border-arena/20 focus-visible:ring-neon"
+                className="focus-visible:ring-neon"
               />
             </div>
 
@@ -378,7 +378,7 @@ export function CheckoutDialog() {
                   value={form.zip}
                   onChange={(e) => set("zip")(e.target.value)}
                   placeholder="1003"
-                  className="border-arena/20 focus-visible:ring-neon"
+                  className="focus-visible:ring-neon"
                 />
               </div>
               <div className="space-y-1.5">
@@ -389,7 +389,7 @@ export function CheckoutDialog() {
                   value={form.city}
                   onChange={(e) => set("city")(e.target.value)}
                   placeholder="Lausanne"
-                  className="border-arena/20 focus-visible:ring-neon"
+                  className="focus-visible:ring-neon"
                 />
               </div>
             </div>
@@ -403,7 +403,7 @@ export function CheckoutDialog() {
                 <SelectTrigger
                   id="co-country"
                   aria-label="Choisir le pays de livraison"
-                  className="border-arena/20 focus-visible:ring-neon"
+                  className="focus-visible:ring-neon"
                 >
                   <SelectValue placeholder="Choisir un pays" />
                 </SelectTrigger>
@@ -425,13 +425,13 @@ export function CheckoutDialog() {
                 onChange={(e) => set("notes")(e.target.value)}
                 placeholder="Code d'immeuble, instructions pour le livreur, horaires préférés…"
                 rows={3}
-                className="border-arena/20 focus-visible:ring-neon"
+                className="focus-visible:ring-neon"
               />
             </div>
 
             {/* ——— Paiement : RIB ou Carte Stripe ——— */}
-            <fieldset className="rounded-xl border border-arena/15 p-4">
-              <legend className="px-1 text-sm font-semibold text-arena">
+            <fieldset className="rounded-xl border border-white/15 p-4">
+              <legend className="px-1 text-sm font-semibold text-foreground">
                 Mode de paiement
               </legend>
               <div className="mt-2 space-y-2">
@@ -439,8 +439,8 @@ export function CheckoutDialog() {
                 <label
                   className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
                     paymentMethod === "rib"
-                      ? "border-neon bg-neon/5"
-                      : "border-arena/15 bg-white hover:border-neon/40"
+                      ? "border-neon bg-neon/15"
+                      : "border-white/15 bg-white/[0.04] hover:border-neon/40"
                   }`}
                 >
                   <input
@@ -449,11 +449,11 @@ export function CheckoutDialog() {
                     value="rib"
                     checked={paymentMethod === "rib"}
                     onChange={() => setPaymentMethod("rib")}
-                    className="mt-1 h-4 w-4 accent-neon-dark"
+                    className="mt-1 h-4 w-4 accent-neon"
                   />
                   <span className="flex-1">
-                    <span className="flex items-center gap-2 text-sm font-semibold text-arena">
-                      <Landmark className="h-4 w-4 text-neon-dark" aria-hidden="true" />
+                    <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <Landmark className="h-4 w-4 text-neon" aria-hidden="true" />
                       1 — Virement bancaire
                     </span>
                     <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
@@ -468,8 +468,8 @@ export function CheckoutDialog() {
                 <label
                   className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
                     paymentMethod === "carte"
-                      ? "border-neon bg-neon/5"
-                      : "border-arena/15 bg-white hover:border-neon/40"
+                      ? "border-neon bg-neon/15"
+                      : "border-white/15 bg-white/[0.04] hover:border-neon/40"
                   }`}
                 >
                   <input
@@ -478,11 +478,11 @@ export function CheckoutDialog() {
                     value="carte"
                     checked={paymentMethod === "carte"}
                     onChange={() => setPaymentMethod("carte")}
-                    className="mt-1 h-4 w-4 accent-neon-dark"
+                    className="mt-1 h-4 w-4 accent-neon"
                   />
                   <span className="flex-1">
-                    <span className="flex items-center gap-2 text-sm font-semibold text-arena">
-                      <CreditCard className="h-4 w-4 text-neon-dark" aria-hidden="true" />
+                    <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <CreditCard className="h-4 w-4 text-neon" aria-hidden="true" />
                       2 — Carte bancaire (Stripe)
                     </span>
                     <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
@@ -494,7 +494,7 @@ export function CheckoutDialog() {
                       {["Visa", "Mastercard", "Amex"].map((b) => (
                         <span
                           key={b}
-                          className="rounded-md border border-arena/15 bg-steel/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-arena/70"
+                          className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-foreground/70"
                         >
                           {b}
                         </span>
@@ -509,7 +509,7 @@ export function CheckoutDialog() {
             </fieldset>
 
             {/* Récapitulatif — encadré festif sous l'édition Noël */}
-            <div className="xmas-glow-card rounded-xl border border-arena/10 bg-steel/60 p-4">
+            <div className="xmas-glow-card rounded-xl border border-white/10 bg-white/[0.05] p-4">
               <ul className="space-y-1.5 text-sm">
                 {computed.map((l) => (
                   <li
@@ -520,15 +520,15 @@ export function CheckoutDialog() {
                       {l.qty} × {l.product.name}{" "}
                       <span className="text-foreground/50">({l.variantName})</span>
                     </span>
-                    <span className="shrink-0 font-medium text-arena">
+                    <span className="shrink-0 font-medium text-foreground">
                       {formatChf(l.lineTotalCents)}
                     </span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex items-center justify-between border-t border-arena/10 pt-3">
-                <span className="text-sm font-semibold text-arena">Total</span>
-                <span className="gift-price text-lg font-bold text-neon-dark">
+              <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+                <span className="text-sm font-semibold text-foreground">Total</span>
+                <span className="gift-price text-lg font-bold text-neon">
                   {formatChf(total)}
                 </span>
               </div>
@@ -536,7 +536,7 @@ export function CheckoutDialog() {
                 Livraison offerte incluse
               </p>
               {voucherEligible && (
-                <p className="mt-2.5 flex items-start gap-2 rounded-lg border border-sapin/40 bg-sapin-soft/60 px-3 py-2 text-[11px] font-medium leading-relaxed text-sapin-dark">
+                <p className="mt-2.5 flex items-start gap-2 rounded-lg border border-sapin/50 bg-sapin/20 px-3 py-2 text-[11px] font-medium leading-relaxed text-white">
                   <Gift className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Chèque Noël de 200&nbsp;CHF offert — envoyé par e-mail avec la
                   confirmation.
@@ -559,7 +559,7 @@ export function CheckoutDialog() {
                   : "Confirmer la commande (virement)"}
             </button>
             <p className="flex items-center justify-center gap-1.5 pb-2 text-center text-xs text-muted-foreground">
-              <Lock className="h-3.5 w-4 text-neon-dark" aria-hidden="true" />
+              <Lock className="h-3.5 w-4 text-neon" aria-hidden="true" />
               Paiement sécurisé · electromaniak.com — aucune donnée bancaire
               n&apos;est stockée · {site.email}
             </p>

@@ -245,21 +245,30 @@ html.xmas {
    Utilitaires partagés
 ———————————————————————————————————————————————— */
 
-/* Carte claire « hairline » sur fond blanc */
+/* Carte « verre sombre » — glassmorphism obsidienne (thème dark luxe) */
 .glass-card {
   border-radius: 1rem;
-  border: 1px solid rgba(11, 12, 15, 0.08);
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(11, 12, 15, 0.04);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 42%),
+    rgba(21, 23, 28, 0.82);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease,
+    background 0.3s ease;
 }
 .glass-card:hover {
-  border-color: rgba(46, 232, 110, 0.45);
-  box-shadow: 0 10px 30px rgba(11, 12, 15, 0.08);
+  border-color: rgba(232, 50, 60, 0.55);
+  box-shadow:
+    0 18px 44px -12px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(232, 50, 60, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transform: translateY(-2px);
 }
 html.xmas .glass-card:hover {
-  border-color: rgba(232, 50, 60, 0.5);
+  border-color: rgba(232, 50, 60, 0.55);
 }
 
 /* Bandeau néon défilant */
@@ -494,9 +503,9 @@ html.xmas .xmas-glow-card::after {
   background: transparent;
 }
 
-/* Fil de suspension */
+/* Fil de suspension — clair (visible sur l'obsidienne) */
 .bauble-string {
-  background: linear-gradient(180deg, rgba(11, 12, 15, 0.16), rgba(11, 12, 15, 0.32));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.16));
 }
 
 /* Glare du tilt 3D — reflet qui suit le pointeur.
@@ -629,4 +638,69 @@ html.xmas .xmas-glow-card::after {
   .vitrine-stage [data-depth] {
     transform: none !important;
   }
+}
+
+/* ——— Finitions vitrine (reprises de la référence) ——— */
+
+/* Halo LED autour de l'anneau du cockpit — bloom chaud typique du showroom.
+   Posé sous le produit (z-0), centré sur l'anneau. */
+.vitrine-led-halo {
+  background: radial-gradient(
+    42% 30% at var(--halo-x, 43.2%) var(--halo-y, 55%),
+    rgba(255, 214, 165, 0.2) 0%,
+    rgba(255, 180, 120, 0.09) 34%,
+    rgba(255, 150, 90, 0.04) 55%,
+    rgba(255, 150, 90, 0) 72%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Reflet du produit dans le sol verni — image inversée, fondu rapide.
+   Le conteneur côté JSX borne la hauteur (h-[30%] + overflow-hidden). */
+.vitrine-floor-reflection {
+  transform: scaleY(-1);
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0.12) 28%,
+    transparent 62%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0.12) 28%,
+    transparent 62%
+  );
+  filter: blur(2px) saturate(0.8) brightness(1.08);
+  opacity: 0.42;
+}
+
+/* Vignette de vitrine — assombrit les coins, resserre le regard. */
+.vitrine-vignette {
+  background:
+    radial-gradient(
+      120% 90% at 50% 42%,
+      rgba(0, 0, 0, 0) 52%,
+      rgba(0, 0, 0, 0.34) 84%,
+      rgba(0, 0, 0, 0.52) 100%
+    ),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0) 14%);
+}
+
+/* Grain photographique très fin — matière « studio » anti-banding. */
+.vitrine-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+/* Halo derrière l'enseigne — la fait ressortir du fond de vitrine. */
+.enseigne-halo {
+  background: radial-gradient(
+    62% 78% at 50% 50%,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 44%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  mix-blend-mode: screen;
 }

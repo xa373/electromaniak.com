@@ -126,9 +126,14 @@ function Signage() {
       style={signVars}
       className="pointer-events-none absolute left-1/2 top-[14.5%] z-20 hidden -translate-x-1/2 items-center gap-3 xl:flex"
     >
-      <LogoMark className="h-11 w-11 shrink-0 drop-shadow-[0_2px_8px_rgba(184,16,36,0.35)]" />
-      <span className="flex flex-col leading-none">
-        <span className="text-lg font-extrabold uppercase tracking-[0.14em] text-[#101114]">
+      {/* Finition — halo lumineux derrière l'enseigne (ressort du fond) */}
+      <span
+        aria-hidden="true"
+        className="enseigne-halo absolute -inset-x-24 -inset-y-9"
+      />
+      <LogoMark className="relative h-11 w-11 shrink-0 drop-shadow-[0_2px_8px_rgba(184,16,36,0.35)]" />
+      <span className="relative flex flex-col leading-none">
+        <span className="text-lg font-extrabold uppercase tracking-[0.14em] text-[#101114] drop-shadow-[0_1px_0_rgba(255,255,255,0.55)]">
           Electro<span className="text-[#B81024]">maniak</span>
         </span>
         <span className="mt-1.5 flex items-center gap-2 self-center">
@@ -178,12 +183,38 @@ function StageLayers({ variant }: StageLayersProps) {
         />
       </div>
 
+      {/* Finition — bloom LED chaud autour de l'anneau du cockpit */}
+      <div
+        aria-hidden="true"
+        className="vitrine-led-halo absolute inset-0"
+        style={
+          desktop
+            ? undefined
+            : ({ "--halo-x": "50%", "--halo-y": "58%" } as React.CSSProperties)
+        }
+      />
+
       {/* Plan 1 — produit authentique + ombre de contact */}
       <div
         className="absolute"
         style={{ ...cockpitStyle, transform: "translateX(-50%)" }}
       >
         <div data-depth={desktop ? "13" : "10"}>
+          {/* Finition — reflet du produit dans le sol verni de la vitrine */}
+          <div
+            aria-hidden="true"
+            className="vitrine-floor-reflection pointer-events-none absolute inset-x-0 top-full h-[30%] overflow-hidden"
+          >
+            <Image
+              src="/images/hero/cockpit-imperator.webp"
+              alt=""
+              aria-hidden="true"
+              width={1200}
+              height={1452}
+              sizes={desktop ? "26vw" : "54vw"}
+              className="h-auto w-full"
+            />
+          </div>
           <motion.div
             initial={{ opacity: 0, scale: 0.965 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -212,6 +243,10 @@ function StageLayers({ variant }: StageLayersProps) {
         className="vitrine-glass absolute inset-0"
         data-depth={desktop ? "9" : "7"}
       />
+
+      {/* Finitions — vignette de vitrine (coins assombris) + grain studio */}
+      <div aria-hidden="true" className="vitrine-vignette absolute inset-0" />
+      <div aria-hidden="true" className="vitrine-grain absolute inset-0" />
 
       {/* Plan 3 — contenu commercial */}
       {desktop ? (
