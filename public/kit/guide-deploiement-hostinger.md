@@ -26,10 +26,26 @@ WOOCOMMERCE_CONSUMER_SECRET=cs_xxxxxxxxxxxx
 STRIPE_SECRET_KEY=sk_live_xxxxxxxxxxxx
 ```
 
+> **DATABASE_URL — à recopier EXACTEMENT (piège classique)**
+> La valeur doit pointer vers un dossier de VOTRE application :
+> `file:/home/u218806282/domains/electromaniak.com/data/em.db`
+>
+> Une valeur tronquée comme `file:///data/em.db` (dossier `/data` à la racine du serveur) est **non accessible en écriture** sur Hostinger : le site s'affiche mais **chaque commande échoue** avec « Impossible d'enregistrer la commande » / « erreur serveur ».
+>
+> Le site intègre un repli automatique : si le dossier configuré n'est pas inscriptible, les commandes sont quand même enregistrées dans `data/em.db` du dossier de l'application — et `/api/health` affiche le repli et la cause (`database.fallback` + `database.requestedPath`). Corrigez la valeur puis **Redeploy**.
+
 - Les deux clés WooCommerce alimentent la **synchronisation des commandes** : chaque commande EM-XXXXXX est poussée dans WooCommerce (best-effort — si les clés sont absentes, le site fonctionne quand même, commandes gardées en local).
 - **STRIPE_SECRET_KEY est OBLIGATOIRE pour le paiement carte en ligne** : sans elle, le bouton « Payer par carte » n'ouvre pas la page Stripe — la commande reste enregistrée et un lien de paiement est envoyé manuellement (mode dégradé). Depuis dashboard.stripe.com → Développeurs → Clés API : `sk_test_…` pour tester, puis `sk_live_…` après activation du compte. Après chaque ajout/modification de variable → **Redeploy** du Web App.
 
-**Vérification à distance** : ouvrir `https://electromaniak.com/api/health` — le JSON indique si la base répond, si la clé Stripe est acceptée (mode test/live) et si l'API WooCommerce est joignable. C'est le premier réflexe si « le paiement ne passe pas ».
+**Vérification à distance** : ouvrir `https://electromaniak.com/api/health` — le JSON indique si la base répond ET est inscriptible (sondage d'écriture), si la clé Stripe est acceptée (mode test/live) et si l'API WooCommerce est joignable. C'est le premier réflexe si « le paiement ne passe pas » ou « impossible d'enregistrer la commande ».
+
+**Dépannage rapide — « Impossible d'enregistrer la commande »** :
+
+1. Ouvrir `/api/health` → regarder `database` :
+   - `status:"ok"` → la base est inscriptible, le problème est ailleurs (Stripe : voir `stripe.*`).
+   - `fallback` renseigné → la `DATABASE_URL` configurée est inutilisable ; `path` montre où les commandes sont réellement enregistrées (tout fonctionne, mais corrigez la variable).
+   - `status:"échec"` → lire `detail` : la cause et l'action à faire y sont écrites en français.
+2. Après toute correction de variable dans hPanel → **Redeploy**, puis re-vérifier `/api/health`.
 
 Build : `npm run build` (webpack) — Start : `npm start` (pousse le schéma SQLite puis lance le serveur standalone).
 

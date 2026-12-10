@@ -71,3 +71,6 @@ server.log
 /Caddyfile
 /scripts/*
 !/scripts/export-kit.ts
+
+# Base SQLite locale creee a lexecution sur le serveur, jamais versionnee
+data/

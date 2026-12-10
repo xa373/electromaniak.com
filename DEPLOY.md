@@ -37,6 +37,14 @@ NEXT_PUBLIC_SITE_URL=https://electromaniak.com
 
 > La base SQLite vit **hors** de `hbuilds` (dossier `data/`) pour survivre aux redéploiements — l'application crée le dossier automatiquement.
 
+> **DATABASE_URL — à recopier EXACTEMENT** : la valeur doit rester dans
+> votre dossier d'application. Une valeur tronquée type `file:///data/em.db`
+> (racine du serveur) est non inscriptible sur Hostinger → « Impossible
+> d'enregistrer la commande ». Filet de sécurité intégré : si le dossier
+> configuré n'est pas inscriptible, l'application replie automatiquement
+> sur `<dossier app>/data/em.db` et `/api/health` l'affiche
+> (`database.fallback` + `database.requestedPath` + `database.path`).
+
 Les clés WooCommerce seront ajoutées au même endroit dès leur création (voir B.4) :
 
 ```

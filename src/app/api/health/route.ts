@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { ensureDatabaseReady } from "@/lib/db-bootstrap";
+import { db, dbPathInfo } from "@/lib/db";
+import { ensureDatabaseReady, explainDbError } from "@/lib/db-bootstrap";
 import { stripeDiagnose } from "@/lib/stripe";
 import { wooConfigured, wooPing } from "@/lib/woo";
 
@@ -30,7 +30,9 @@ export async function GET() {
 
   // — Base de données : auto-réparation (crée table si absente) puis
   //   requête minimale réelle — ce qui tourne aussi après un démarrage
-  //   sans `prisma db push`.
+  //   sans `prisma db push`. Enfin un sondage d'ÉCRITURE : une base lisible
+  //   mais non inscriptible (dossier sans droits) doit être signalée —
+  //   c'est la cause exacte de « Impossible d'enregistrer la commande ».
   let dbStatus = "ok";
   let dbDetail = "Base SQLite lisible.";
   checks.push(
@@ -38,10 +40,17 @@ export async function GET() {
       const boot = await ensureDatabaseReady();
       try {
         await db.order.findFirst({ select: { number: true } });
+        // UPDATE sans ligne modifiée : ouvre une transaction d'écriture
+        // sans toucher aux données — échoue si la base est en lecture seule.
+        await db.$executeRawUnsafe(
+          `UPDATE "Order" SET updatedAt = updatedAt WHERE id = '__probe__'`
+        );
         dbDetail = boot.detail;
       } catch (error) {
         dbStatus = "échec";
-        dbDetail = error instanceof Error ? error.message : "Erreur base inconnue.";
+        dbDetail = explainDbError(
+          error instanceof Error ? error.message : "Erreur base inconnue."
+        );
       }
       if (!boot.ok) dbStatus = "échec";
     })()
@@ -90,8 +99,14 @@ export async function GET() {
       siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "(NEXT_PUBLIC_SITE_URL non définie)",
       database: {
         status: dbStatus,
-        detail: dbDetail,
-        path: process.env.DATABASE_URL ?? "(DATABASE_URL non définie)",
+        detail:
+          dbPathInfo.fallbackReason !== null
+            ? `${dbPathInfo.fallbackReason} — ${dbDetail}`
+            : dbDetail,
+        // path = chemin RÉELLEMENT utilisé (après repli automatique éventuel)
+        path: dbPathInfo.effective,
+        requestedPath: dbPathInfo.requested ?? "(DATABASE_URL non définie)",
+        fallback: dbPathInfo.fallbackReason,
       },
       stripe: {
         configured: stripeResult.configured,

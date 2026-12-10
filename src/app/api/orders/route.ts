@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { explainDbError } from "@/lib/db-bootstrap";
 import { pushOrderToWooCommerce } from "@/lib/woo";
 import { createCheckoutSession, stripeConfigured } from "@/lib/stripe";
 import { productsBySlug } from "@/data/products";
@@ -176,8 +177,9 @@ export async function POST(request: Request) {
   } catch (error) {
     // Détail réel de l'erreur renvoyé au client (aucun secret : message
     // Prisma/Stripe type « no such table », « unable to open database file »…)
-    // + log complet côté serveur.
-    const detail = error instanceof Error ? error.message : "Erreur inconnue.";
+    // traduit en cause + action à faire, + log complet côté serveur.
+    const detail =
+      error instanceof Error ? explainDbError(error.message) : "Erreur inconnue.";
     console.error("[POST /api/orders]", error);
     return NextResponse.json(
       { ok: false, error: "Erreur serveur lors de l'enregistrement.", detail },

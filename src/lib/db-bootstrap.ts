@@ -45,6 +45,25 @@ export interface DbBootResult {
   detail: string;
 }
 
+/**
+ * Traduit les erreurs SQLite/Prisma les plus fréquentes en message
+ * actionnable en français — affiché au marchand via le toast de commande
+ * et /api/health. Le message technique d'origine est toujours conservé.
+ */
+export function explainDbError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("unable to open database file")) {
+    return `${message} → SQLite ne peut pas créer/ouvrir le fichier de base : le dossier n'existe pas ou n'est pas accessible en écriture. Corrigez DATABASE_URL dans hPanel — elle doit pointer vers un dossier de VOTRE application (ex. file:/home/u218806282/domains/electromaniak.com/data/em.db), jamais vers /data à la racine — puis Redeploy.`;
+  }
+  if (m.includes("readonly") || m.includes("read-only")) {
+    return `${message} → Le dossier de la base n'est pas accessible en écriture. Corrigez DATABASE_URL dans hPanel (chemin dans votre application) puis Redeploy.`;
+  }
+  if (m.includes("no such table")) {
+    return `${message} → Table absente : l'auto-réparation n'a pas pu la créer (base non accessible en écriture ?) — vérifiez DATABASE_URL dans hPanel.`;
+  }
+  return message;
+}
+
 export async function ensureDatabaseReady(): Promise<DbBootResult> {
   try {
     for (const statement of DDL) {
@@ -61,10 +80,11 @@ export async function ensureDatabaseReady(): Promise<DbBootResult> {
     console.log(`[boot] ${detail}`);
     return { ok: true, detail };
   } catch (error) {
-    const detail =
+    const raw =
       error instanceof Error
         ? `${error.message} (DATABASE_URL=${process.env.DATABASE_URL ?? "non définie"})`
         : "Erreur base inconnue.";
+    const detail = explainDbError(raw);
     console.error(`[boot] base SQLite indisponible: ${detail}`);
     return { ok: false, detail };
   }
