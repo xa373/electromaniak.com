@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Globe, Menu, Search, ShoppingCart, Snowflake } from "lucide-react";
+import { ChevronDown, Globe, Menu, Search, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
@@ -43,64 +43,6 @@ const NAV_LINKS = [
   { label: "Magazine", href: "#magazine" },
   { label: "FAQ", href: "#faq" },
 ] as const;
-
-const PROMO_DEADLINE_KEY = "electromaniak-promo-deadline";
-const PROMO_WINDOW_MS = 48 * 60 * 60 * 1000;
-
-/**
- * Édition Noël — compte à rebours jusqu'au 25 décembre (fuseau local).
- * « J-15 avant Noël » · « Joyeuses fêtes ! » du 25 au 26 décembre.
- */
-function useChristmasCountdown(): string {
-  const [label, setLabel] = useState("");
-
-  useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      const year = now.getFullYear();
-      const christmas = new Date(year, 11, 25); // 25 décembre 00:00 local
-      const holidaysEnd = new Date(year, 11, 27);
-      if (now >= christmas && now < holidaysEnd) {
-        setLabel("Joyeuses fêtes !");
-        return;
-      }
-      const target = now > christmas ? new Date(year + 1, 11, 25) : christmas;
-      const days = Math.max(0, Math.ceil((target.getTime() - now.getTime()) / 86_400_000));
-      setLabel(`J-${days} avant Noël`);
-    };
-    update();
-    const timer = window.setInterval(update, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return label;
-}
-
-/** Compte à rebours 48 h, persisté en localStorage (reprise au rechargement). */
-function useCountdown48h(): string {
-  const [label, setLabel] = useState("");
-
-  useEffect(() => {
-    let deadline = Number(window.localStorage.getItem(PROMO_DEADLINE_KEY) || 0);
-    if (!deadline || deadline <= Date.now()) {
-      deadline = Date.now() + PROMO_WINDOW_MS;
-      window.localStorage.setItem(PROMO_DEADLINE_KEY, String(deadline));
-    }
-    const update = () => {
-      const left = Math.max(0, deadline - Date.now());
-      const d = Math.floor(left / 86_400_000);
-      const h = Math.floor((left % 86_400_000) / 3_600_000);
-      const m = Math.floor((left % 3_600_000) / 60_000);
-      const s = Math.floor((left % 60_000) / 1000);
-      setLabel(`${d}j ${h}h ${m}min ${s}s`);
-    };
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return label;
-}
 
 function SearchDialog() {
   const setSearchOpen = useUi((s) => s.setSearchOpen);
@@ -230,9 +172,6 @@ function LanguageMenu({ compact = false }: { compact?: boolean }) {
 }
 
 export function Header() {
-  const scrolled = useScrolled(24);
-  const countdown = useCountdown48h();
-  const christmas = useChristmasCountdown();
   const mounted = useMounted();
   const lines = useCart((s) => s.lines);
   const setCartOpen = useUi((s) => s.setCartOpen);
@@ -242,62 +181,13 @@ export function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      {/* Bandeau promo TRANSPARENTE — verre foncé, liserés sucre d'orge conservés */}
-      <div
-        className={`overflow-hidden transition-all duration-300 ${
-          scrolled ? "max-h-0" : "max-h-9"
-        }`}
-        aria-hidden={scrolled}
-      >
-        <div className="relative flex h-9 items-center justify-center gap-2 bg-[#050507]/40 px-4 text-white backdrop-blur-md">
-          {/* Édition Noël — ronds blancs + lisières sucre d'orge (barres blanches) */}
-          <span
-            aria-hidden="true"
-            className="xmas-dots pointer-events-none absolute inset-0 opacity-40 xmas:block"
-          />
-          <span
-            aria-hidden="true"
-            className="xmas-stripes absolute inset-x-0 top-0 h-[3px] bg-[#C02833] opacity-80 xmas:block"
-          />
-          <span
-            aria-hidden="true"
-            className="xmas-stripes absolute inset-x-0 bottom-0 h-[3px] bg-[#C02833] opacity-80 xmas:block"
-          />
-          <Snowflake
-            className="relative h-3.5 w-3.5 shrink-0"
-            aria-hidden="true"
-          />
-          <p className="relative truncate text-[11px] font-medium tracking-wide md:text-xs">
-            <span className="font-semibold">{christmas || "Édition Noël"}</span>
-            <span className="mx-2 opacity-60" aria-hidden="true">
-              ·
-            </span>
-            <span className="font-semibold">
-              <span className="hidden xmas:inline">
-                Chèque Noël de 200 CHF offert — bureaux &amp; cockpits, par
-                e-mail
-              </span>
-              <span className="xmas:hidden">
-                IMPERATOR : -16&nbsp;% aujourd&apos;hui — 6&apos;990 CHF au lieu de
-                8&apos;290 CHF
-              </span>
-            </span>
-            <span className="mx-2 opacity-60" aria-hidden="true">
-              ·
-            </span>
-            <span className="font-semibold">
-              Fin de l&apos;offre dans {countdown || "…"}
-            </span>
-          </p>
-        </div>
-      </div>
-
-      {/* Nav — entête incrusté : voile dégradé permanent, JAMAIS de barre blanche */}
+      {/* Nav — entête incrusté : voile dégradé permanent, JAMAIS de barre blanche.
+          Pas de bandeau promo : l'entête flotte directement sur le décor. */}
       <nav
         aria-label="Navigation principale"
-        className="bg-gradient-to-b from-[#050507]/70 via-[#050507]/30 to-transparent"
+        className="bg-gradient-to-b from-[#050507]/80 via-[#050507]/40 to-transparent"
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:pl-[72px] lg:pr-[60px]">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px]">
           <Link
             href="#accueil"
             aria-label="ElectroManiak — retour en haut de page"
@@ -416,16 +306,4 @@ export function Header() {
       </nav>
     </header>
   );
-}
-
-/** Hook scroll partagé (>24px). */
-function useScrolled(threshold: number): boolean {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > threshold);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [threshold]);
-  return scrolled;
 }

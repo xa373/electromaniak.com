@@ -3,20 +3,19 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Édition Noël — voile animé au-dessus du site (neige + cadeaux + étoiles).
+ * Édition Noël — voile de neige au-dessus du site (neige + étoiles).
  *
  * Canvas plein écran, pointer-events-none (jamais bloquant), rendu
- * optimisé : densité calculée sur la surface, boucle requestAnimationFrame
- * suspendue quand l'onglet est masqué, respect de prefers-reduced-motion
- * (neige statique, sans animation).
+ * optimisé : sprites pré-dessinés (drawImage, zéro gradient par frame),
+ * densité calculée sur la surface, boucle requestAnimationFrame suspendue
+ * quand l'onglet est masqué, respect de prefers-reduced-motion.
  *
  * flocons : cœur blanc + halo ardoisé → visibles sur fond blanc ET sombre.
- * cadeaux : petits paquets emballés (rouge sapin / vert pin / or) qui
- *           descendent en tournant — les prix « tombent comme des cadeaux ».
+ *           Trois plans de profondeur (arrière-plan, milieu, gros flocons
+ *           de premier plan) pour une neige dense et vivante.
  * étoiles : scintillements dorés discrets.
  *
- * Activé uniquement avec html.xmas (le composant n'est monté que si
- * l'édition Noël est active — voir page.tsx).
+ * (Les cadeaux qui tombaient ont été retirés — neige uniquement.)
  */
 
 interface Flake {
@@ -28,19 +27,8 @@ interface Flake {
   swayFreq: number;
   phase: number;
   alpha: number;
-}
-
-interface Gift {
-  x: number;
-  y: number;
-  size: number;
-  speed: number;
-  rot: number;
-  rotSpeed: number;
-  swayAmp: number;
-  phase: number;
-  body: string;
-  ribbon: string;
+  /** Index du sprite pré-dessiné (0 = loin, 1 = milieu, 2 = premier plan). */
+  sprite: number;
 }
 
 interface Spark {
@@ -50,12 +38,6 @@ interface Spark {
   phase: number;
   freq: number;
 }
-
-const GIFT_COLORS: Array<{ body: string; ribbon: string }> = [
-  { body: "#A41623", ribbon: "#F3D98B" }, // rouge cadeau / or
-  { body: "#1D6B3C", ribbon: "#F7ECC8" }, // vert sapin / ivoire
-  { body: "#C9A227", ribbon: "#7A0F1C" }, // or / rouge profond
-];
 
 export function ChristmasSnow() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -71,29 +53,73 @@ export function ChristmasSnow() {
     let width = 0;
     let height = 0;
     let raf = 0;
-    let lastSpawn = 0;
     const flakes: Flake[] = [];
-    const gifts: Gift[] = [];
     const sparks: Spark[] = [];
+
+    /* ——— Sprites de flocons pré-dessinés (perf : aucun gradient par frame) ——— */
+    const sprites: HTMLCanvasElement[] = [];
+    const buildSprites = (dpr: number) => {
+      sprites.length = 0;
+      // [rayon du cœur, alpha du halo, flou du premier plan]
+      const recipes = [
+        { core: 2.4, halo: 0.42, blur: 0 },   // plan lointain — petits
+        { core: 3.2, halo: 0.5, blur: 0 },    // plan moyen
+        { core: 4.6, halo: 0.58, blur: 1.1 }, // premier plan — gros, flous
+      ];
+      for (const r of recipes) {
+        const pad = 14;
+        const size = Math.ceil((r.core * 3.6 + pad) * dpr);
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const sctx = c.getContext("2d");
+        if (!sctx) continue;
+        sctx.scale(dpr, dpr);
+        const cx = size / dpr / 2;
+        const cy = size / dpr / 2;
+        // Halo ardoisé — rend le flocon lisible sur fond blanc comme sombre
+        const halo = sctx.createRadialGradient(cx, cy, 0, cx, cy, r.core * 3.4);
+        halo.addColorStop(0, `rgba(148, 160, 178, ${r.halo})`);
+        halo.addColorStop(1, "rgba(148, 160, 178, 0)");
+        sctx.fillStyle = halo;
+        sctx.beginPath();
+        sctx.arc(cx, cy, r.core * 3.4, 0, Math.PI * 2);
+        sctx.fill();
+        // Cœur blanc
+        if (r.blur > 0) sctx.filter = `blur(${r.blur}px)`;
+        sctx.fillStyle = "#FFFFFF";
+        sctx.beginPath();
+        sctx.arc(cx, cy, r.core, 0, Math.PI * 2);
+        sctx.fill();
+        sctx.filter = "none";
+        sprites.push(c);
+      }
+    };
 
     const seed = () => {
       const area = width * height;
-      const count = Math.min(120, Math.max(36, Math.round(area / 16000)));
+      // Densité « neige généreuse » : ~1 flocon / 7 500 px, plafonné pour la perf
+      const count = Math.min(240, Math.max(90, Math.round(area / 7500)));
       flakes.length = 0;
-      sparks.length = 0;
       for (let i = 0; i < count; i++) {
+        // Répartition par plan : 45 % loin, 40 % moyen, 15 % premier plan
+        const dice = Math.random();
+        const sprite = dice < 0.45 ? 0 : dice < 0.85 ? 1 : 2;
+        const depth = sprite === 0 ? 0.7 : sprite === 1 ? 1 : 1.55;
         flakes.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          r: 0.8 + Math.random() * 2.4,
-          speed: 0.35 + Math.random() * 0.85,
-          swayAmp: 12 + Math.random() * 30,
+          r: depth,
+          speed: (0.45 + Math.random() * 0.8) * depth,
+          swayAmp: (10 + Math.random() * 26) * depth,
           swayFreq: 0.0004 + Math.random() * 0.0009,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.45 + Math.random() * 0.5,
+          alpha: sprite === 2 ? 0.75 + Math.random() * 0.25 : 0.5 + Math.random() * 0.5,
+          sprite,
         });
       }
-      const sparkCount = Math.round(count / 9);
+      const sparkCount = Math.round(count / 10);
+      sparks.length = 0;
       for (let i = 0; i < sparkCount; i++) {
         sparks.push({
           x: Math.random() * width,
@@ -103,24 +129,6 @@ export function ChristmasSnow() {
           freq: 0.0008 + Math.random() * 0.0016,
         });
       }
-      // Quelques cadeaux déjà en vol pour éviter un démarrage à vide
-      for (let i = 0; i < 2; i++) spawnGift(true);
-    };
-
-    const spawnGift = (anywhere = false) => {
-      const c = GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)];
-      gifts.push({
-        x: width * 0.08 + Math.random() * width * 0.84,
-        y: anywhere ? Math.random() * height * 0.5 : -40,
-        size: 13 + Math.random() * 10,
-        speed: 0.55 + Math.random() * 0.5,
-        rot: (Math.random() - 0.5) * 0.6,
-        rotSpeed: (Math.random() - 0.5) * 0.004,
-        swayAmp: 10 + Math.random() * 22,
-        phase: Math.random() * Math.PI * 2,
-        body: c.body,
-        ribbon: c.ribbon,
-      });
     };
 
     const resize = () => {
@@ -132,39 +140,13 @@ export function ChristmasSnow() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildSprites(dpr);
       seed();
-    };
-
-    const drawGift = (g: Gift, t: number) => {
-      const x = g.x + Math.sin(t * g.swayAmp * 0.001 + g.phase) * g.swayAmp;
-      const s = g.size;
-      ctx.save();
-      ctx.translate(x, g.y);
-      ctx.rotate(Math.sin(t * 0.0004 + g.phase) * 0.35 + g.rot);
-      ctx.globalAlpha = 0.92;
-      // Corps du paquet
-      ctx.fillStyle = g.body;
-      ctx.beginPath();
-      ctx.roundRect(-s / 2, -s / 2, s, s, 2.5);
-      ctx.fill();
-      // Ruban vertical + horizontal
-      ctx.fillStyle = g.ribbon;
-      ctx.fillRect(-s / 6, -s / 2, s / 3, s);
-      ctx.fillRect(-s / 2, -s / 6, s, s / 3);
-      // Nœud — deux boucles
-      ctx.strokeStyle = g.ribbon;
-      ctx.lineWidth = Math.max(1.4, s / 12);
-      ctx.beginPath();
-      ctx.arc(-s / 6, -s / 2 - 2.2, s / 5.2, Math.PI * 0.9, Math.PI * 1.9);
-      ctx.arc(s / 6, -s / 2 - 2.2, s / 5.2, Math.PI * 1.1, Math.PI * 2.1);
-      ctx.stroke();
-      ctx.restore();
-      ctx.globalAlpha = 1;
     };
 
     const draw = (t: number) => {
       ctx.clearRect(0, 0, width, height);
-      const wind = Math.sin(t * 0.00022) * 0.45;
+      const wind = Math.sin(t * 0.00022) * 0.5;
 
       // Étoiles dorées scintillantes
       for (const s of sparks) {
@@ -181,45 +163,25 @@ export function ChristmasSnow() {
       }
       ctx.globalAlpha = 1;
 
-      // Flocons — halo ardoisé (visible sur fond blanc) + cœur blanc (sur fond sombre)
+      // Flocons — sprites pré-dessinés, tombée + balancement + vent
       for (const f of flakes) {
-        const x = f.x + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp + wind * 14;
+        const x = f.x + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp + wind * 16 * f.r;
         const wrapped = ((x % (width + 60)) + width + 60) % (width + 60) - 30;
-        ctx.beginPath();
-        const halo = ctx.createRadialGradient(wrapped, f.y, 0, wrapped, f.y, f.r * 3.4);
-        halo.addColorStop(0, `rgba(148, 160, 178, ${f.alpha * 0.5})`);
-        halo.addColorStop(1, "rgba(148, 160, 178, 0)");
-        ctx.fillStyle = halo;
-        ctx.arc(wrapped, f.y, f.r * 3.4, 0, Math.PI * 2);
-        ctx.fill();
+        const sprite = sprites[f.sprite];
+        if (!sprite) continue;
         ctx.globalAlpha = f.alpha;
-        ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath();
-        ctx.arc(wrapped, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
+        const drawSize = sprite.width / (window.devicePixelRatio || 1);
+        ctx.drawImage(sprite, wrapped - drawSize / 2, f.y - drawSize / 2, drawSize, drawSize);
       }
-
-      // Cadeaux — max 4 simultanés, spawn espacé 4 à 8 s
-      if (t - lastSpawn > 4000 + Math.random() * 4000 && gifts.length < 4) {
-        spawnGift();
-        lastSpawn = t;
-      }
-      for (let i = gifts.length - 1; i >= 0; i--) {
-        const g = gifts[i];
-        g.y += g.speed;
-        g.rot += g.rotSpeed;
-        if (g.y > height + 50) gifts.splice(i, 1);
-        else drawGift(g, t);
-      }
+      ctx.globalAlpha = 1;
     };
 
     const step = (t: number) => {
       draw(t);
       for (const f of flakes) {
         f.y += f.speed;
-        if (f.y > height + 8) {
-          f.y = -8;
+        if (f.y > height + 20) {
+          f.y = -20;
           f.x = Math.random() * width;
         }
       }

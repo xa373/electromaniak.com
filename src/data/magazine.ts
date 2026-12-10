@@ -97,8 +97,8 @@ export const articles: Article[] = [
       "écran 165hz gta",
       "upscaling dlss fsr",
     ],
-    cover: "/images/gaming/ecran-ultrawide-34/01.jpg",
-    coverAlt: "Écran ultrawide incurvé affichant un décor de jeu nocturne",
+    cover: "/images/banners/pc-ecrans-audio.webp",
+    coverAlt: "PC gamer, écran incurvé et casque audio dans un décor de Noël rouge et or",
     sections: [
       {
         paragraphs: [
@@ -144,8 +144,8 @@ export const articles: Article[] = [
       "21:9 gaming",
       "meilleur écran gta 6",
     ],
-    cover: "/images/gaming/ecran-gaming-27/01.jpg",
-    coverAlt: "Écran gaming incurvé 27 pouces en situation de jeu",
+    cover: "/images/banners/setup-ecrans.webp",
+    coverAlt: "Triple écrans incurvés, clavier RVB et cadeaux dans un décor de Noël rouge et vert",
     sections: [
       {
         paragraphs: [
@@ -192,8 +192,8 @@ export const articles: Article[] = [
       "simulateur de vol",
       "tendance gaming",
     ],
-    cover: "/images/gaming/table-e-sport-transparente/05.jpg",
-    coverAlt: "Table e-sport transparente avec watercooling visible en session de jeu",
+    cover: "/images/banners/cadeaux-gaming.webp",
+    coverAlt: "Fauteuil gaming, clavier RVB et cadeaux entourés de sapins de Noël",
     sections: [
       {
         paragraphs: [

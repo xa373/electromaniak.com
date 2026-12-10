@@ -12,20 +12,19 @@ import { Armchair, LampDesk, Gift, Sofa } from "lucide-react";
 import { productsBySlug } from "@/data/products";
 import { heroEvents, heroNews } from "@/data/content";
 import { site } from "@/data/site";
-import { LogoMark } from "./Logo";
 import { usePointerParallax } from "@/hooks/use-pointer-parallax";
 
 /**
- * S1 — Héros vitrine 2.5D « Luxury Gaming Retail ».
+ * S1 — Héros vitrine « Luxury Gaming Retail », visuel officiel du pack
+ * Noël 2026 (vitrine-noel.webp : façade, enseigne incrustée, cockpit
+ * IMPERATOR sur socle LED, sapins givrés, décor argent — SANS prix).
  *
- * La référence visuelle est une vitrine de boutique luxueuse : façade,
- * enseigne lumineuse, showroom en profondeur, cockpit IMPERATOR présenté
- * dans un anneau LED, décor de Noël argenté. Reproduction en couches :
- *   plan 0 — vitrine photographiée (générée, sans texte) ;
- *   plan 1 — produit AUTHENTIQUE détouré (photo catalogue) + ombre de contact ;
- *   plan 2 — reflets de vitre ;
+ * Reproduction en couches :
+ *   plan 0 — vitrine de Noël photographiée (pack, sans texte commercial) ;
+ *   plan 2 — reflets de vitre + vignette + grain studio ;
  *   plan 3 — contenu commercial HTML (prix, liens, e-commerce réel).
  *
+ * Le produit et l'enseigne sont DANS la photographie : aucun doublon HTML.
  * Le pointeur anime la profondeur (amplitudes limitées par calque) ;
  * tactile et prefers-reduced-motion restent statiques.
  */
@@ -104,50 +103,6 @@ function PriceFeature({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/* ——— Enseigne lumineuse (HTML, variante rouge de l'emblème) ——— */
-
-function Signage() {
-  /* Variante « enseigne » de l'emblème : cadre et éclair rouges (la
-     vitrine de la référence porte l'identité rouge/noir, pas le néon vert). */
-  const signVars = {
-    "--logo-ring-1": "#F6D9D3",
-    "--logo-ring-2": "#C8283C",
-    "--logo-ring-3": "#8F1120",
-    "--logo-hairline": "rgba(255,255,255,0.45)",
-    "--logo-bolt-1": "#FFE3DC",
-    "--logo-bolt-2": "#B81024",
-    "--logo-bolt-3": "#7A0A18",
-    "--logo-led": "#F3D8B3",
-  } as React.CSSProperties;
-
-  return (
-    <div
-      aria-hidden="true"
-      style={signVars}
-      className="pointer-events-none absolute left-1/2 top-[14.5%] z-20 hidden -translate-x-1/2 items-center gap-3 xl:flex"
-    >
-      {/* Finition — halo lumineux derrière l'enseigne (ressort du fond) */}
-      <span
-        aria-hidden="true"
-        className="enseigne-halo absolute -inset-x-24 -inset-y-9"
-      />
-      <LogoMark className="relative h-11 w-11 shrink-0 drop-shadow-[0_2px_8px_rgba(184,16,36,0.35)]" />
-      <span className="relative flex flex-col leading-none">
-        <span className="text-lg font-extrabold uppercase tracking-[0.14em] text-[#101114] drop-shadow-[0_1px_0_rgba(255,255,255,0.55)]">
-          Electro<span className="text-[#B81024]">maniak</span>
-        </span>
-        <span className="mt-1.5 flex items-center gap-2 self-center">
-          <span className="h-px w-6 bg-[#B81024]/70" />
-          <span className="text-[9px] font-bold uppercase tracking-[0.5em] text-[#B81024]">
-            Gaming
-          </span>
-          <span className="h-px w-6 bg-[#B81024]/70" />
-        </span>
-      </span>
-    </div>
-  );
-}
-
 /* ——— Calques du stage ——— */
 
 interface StageLayersProps {
@@ -157,84 +112,20 @@ interface StageLayersProps {
 function StageLayers({ variant }: StageLayersProps) {
   const desktop = variant === "desktop";
 
-  /* Géométrie calée sur les visuels générés (fractions du stage) :
-     desktop — anneau LED centré à 43.2 % / cockpit posé à 80 % ;
-     mobile  — piédestal rond centré / cockpit posé à 79 %. */
-  const cockpitStyle = desktop
-    ? { left: "43.2%", bottom: "20%", width: "25.2%" }
-    : { left: "50%", bottom: "20.5%", width: "54%" };
-
   return (
     <>
-      {/* Plan 0 — la vitrine photographiée */}
-      <div className="absolute inset-0" data-depth={desktop ? "6" : "4"}>
+      {/* Plan 0 — la vitrine de Noël photographiée (pack 2026, sans prix) */}
+      <div className="absolute inset-0" data-depth={desktop ? "5" : "4"}>
         <Image
-          src={
-            desktop
-              ? "/images/hero/vitrine-desktop.webp"
-              : "/images/hero/vitrine-mobile.webp"
-          }
+          src="/images/hero/vitrine-noel.webp"
           alt=""
           aria-hidden="true"
           fill
           priority
           sizes="100vw"
           className="object-cover"
+          style={desktop ? undefined : { objectPosition: "50% 42%" }}
         />
-      </div>
-
-      {/* Finition — bloom LED chaud autour de l'anneau du cockpit */}
-      <div
-        aria-hidden="true"
-        className="vitrine-led-halo absolute inset-0"
-        style={
-          desktop
-            ? undefined
-            : ({ "--halo-x": "50%", "--halo-y": "58%" } as React.CSSProperties)
-        }
-      />
-
-      {/* Plan 1 — produit authentique + ombre de contact */}
-      <div
-        className="absolute"
-        style={{ ...cockpitStyle, transform: "translateX(-50%)" }}
-      >
-        <div data-depth={desktop ? "13" : "10"}>
-          {/* Finition — reflet du produit dans le sol verni de la vitrine */}
-          <div
-            aria-hidden="true"
-            className="vitrine-floor-reflection pointer-events-none absolute inset-x-0 top-full h-[30%] overflow-hidden"
-          >
-            <Image
-              src="/images/hero/cockpit-imperator.webp"
-              alt=""
-              aria-hidden="true"
-              width={1200}
-              height={1452}
-              sizes={desktop ? "26vw" : "54vw"}
-              className="h-auto w-full"
-            />
-          </div>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.965 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.1, delay: 0.18, ease: EASE }}
-          >
-            <div
-              aria-hidden="true"
-              className="vitrine-contact-shadow absolute inset-x-[8%] bottom-[-3.5%] h-[7%]"
-            />
-            <Image
-              src="/images/hero/cockpit-imperator.webp"
-              alt="Cockpit gaming IMPERATOR — station de jeu haut de gamme présentée dans la vitrine ElectroManiak"
-              width={1200}
-              height={1452}
-              priority
-              sizes={desktop ? "26vw" : "54vw"}
-              className="relative h-auto w-full"
-            />
-          </motion.div>
-        </div>
       </div>
 
       {/* Plan 2 — reflets de vitre */}
@@ -251,14 +142,14 @@ function StageLayers({ variant }: StageLayersProps) {
       {/* Plan 3 — contenu commercial */}
       {desktop ? (
         <>
-          <Signage />
-          <div className="absolute left-[11.5%] top-[27%] w-[18.5%]" data-depth="2.5">
+          <div className="absolute left-[9%] top-[27%] w-[19.5%]" data-depth="2.5">
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
+              className="drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)]"
             >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-white/85 md:text-[11px]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-white/90 md:text-[11px]">
                 Collection
               </p>
               <h1 className="mt-2 text-2xl font-bold leading-[1.08] text-white lg:text-3xl xl:text-4xl">
@@ -285,7 +176,7 @@ function StageLayers({ variant }: StageLayersProps) {
                   href={site.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center rounded-xl border border-white/40 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/10 md:text-sm"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-white/40 bg-[#0B0C0F]/30 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/10 md:text-sm"
                 >
                   WhatsApp
                 </a>
@@ -293,15 +184,16 @@ function StageLayers({ variant }: StageLayersProps) {
             </motion.div>
           </div>
           <div
-            className="absolute left-[55.8%] top-[25.5%] hidden w-[16%] lg:block xl:w-[15%]"
+            className="absolute left-[61%] top-[27%] hidden w-[15%] lg:block xl:w-[14.5%]"
             data-depth="2.5"
           >
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.42, ease: EASE }}
+              className="drop-shadow-[0_2px_14px_rgba(0,0,0,0.6)]"
             >
-              <p className="text-xs font-medium leading-snug text-white/90 md:text-sm">
+              <p className="text-xs font-medium leading-snug text-white/95 md:text-sm">
                 Cockpit Gaming
               </p>
               <p className="text-lg font-extrabold uppercase tracking-[0.08em] text-white md:text-xl lg:text-2xl">
@@ -312,13 +204,14 @@ function StageLayers({ variant }: StageLayersProps) {
           </div>
         </>
       ) : (
-        <div className="absolute left-[8%] top-[15%] w-[74%]" data-depth="2.5">
+        <div className="absolute left-[8%] top-[22%] w-[74%]" data-depth="2.5">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
+            className="drop-shadow-[0_2px_14px_rgba(0,0,0,0.6)]"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-white/85">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-white/90">
               Collection
             </p>
             <h1 className="mt-2 text-3xl font-bold leading-[1.1] text-white">
@@ -364,15 +257,14 @@ export function Hero() {
       aria-label="Vitrine ElectroManiak — cockpits, bureaux et meubles gaming haut de gamme"
       className="relative flex flex-col overflow-hidden bg-[#0B0C0F]"
     >
-      {/* Bandeau supérieur — rappel de l'offre (cohérence header/vitrine) */}
       <motion.div style={reduced ? undefined : { scale }} className="relative will-change-transform">
-        {/* ——— Stage desktop ——— */}
-        <div className="vitrine-stage relative hidden aspect-[1344/768] w-full md:block">
+        {/* ——— Stage desktop — composition fidèle au visuel 2026 ——— */}
+        <div className="vitrine-stage relative hidden aspect-[1920/960] w-full md:block">
           <StageLayers variant="desktop" />
         </div>
 
-        {/* ——— Stage mobile (composition dédiée) ——— */}
-        <div className="vitrine-stage relative aspect-[768/1344] w-full md:hidden">
+        {/* ——— Stage mobile (recadrage portrait sur le cockpit) ——— */}
+        <div className="vitrine-stage relative aspect-[768/1060] w-full md:hidden">
           <StageLayers variant="mobile" />
         </div>
       </motion.div>

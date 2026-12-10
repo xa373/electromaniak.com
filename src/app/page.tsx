@@ -1,10 +1,10 @@
 import { Header } from "@/components/site/Header";
-import { Rails } from "@/components/site/Rails";
 import { ChristmasSnow } from "@/components/site/ChristmasSnow";
 import { Hero } from "@/components/site/Hero";
 import { GoldMarquee } from "@/components/site/GoldMarquee";
 import { ProductSection } from "@/components/site/ProductSection";
 import { Accessories } from "@/components/site/Accessories";
+import { Collections } from "@/components/site/Collections";
 import { Carousel3D } from "@/components/site/Carousel3D";
 import { XmasVoucher } from "@/components/site/XmasVoucher";
 import { Advantages } from "@/components/site/Advantages";
@@ -132,11 +132,10 @@ function JsonLd() {
 
 export default function Home() {
   return (
-    <div className="flex min-h-svh flex-col lg:pl-14 lg:pr-10">
+    <div className="flex min-h-svh flex-col">
       <JsonLd />
-      {/* Édition Noël — neige + cadeaux + étoiles (canvas non bloquant) */}
+      {/* Édition Noël — neige + étoiles (canvas non bloquant, sans cadeaux) */}
       <ChristmasSnow />
-      <Rails />
       <Header />
 
       <main className="flex-1">
@@ -145,6 +144,9 @@ export default function Home() {
 
         {/* Bandeau or défilant */}
         <GoldMarquee />
+
+        {/* S1b — Collections (cartes catégories du pack visuel) */}
+        <Collections />
 
         {/* S2–S9 — Sections produit (pilotées par src/data/products.ts) */}
         {sections.map((section) => (
