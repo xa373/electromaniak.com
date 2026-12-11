@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { carouselCards } from "@/data/products";
 import { formatChf } from "@/lib/format";
@@ -28,6 +29,29 @@ export function Carousel3D() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const firstCardRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const reduced = useReducedMotion();
+
+  /* Boost scroll — la progression de la SECTION dans le viewport
+     (offset « start end → end start ») ajoute une rotation Y externe
+     de ±35° au ring, lissée au spring. Le déplacement dans la page
+     « embarque » le carrousel : il tourne en approchant, se remet
+     d'aplomb au centre, repart en s'éloignant.
+
+     Pourquoi un WRAPPER : le ring interne garde SON transform inline
+     (angle de drag/inertie écrit par la boucle rAF) — poser un second
+     rotateY sur le même nœud écraserait la rotation utilisateur à
+     chaque frame. La rotation scroll vit donc sur un nœud parent
+     dédié (preserve-3d : l'espace 3D de l'anneau — translateZ des
+     cartes — reste intact à travers le wrapper). Reduced-motion :
+     boost figé à 0 (le drag reste le seul moteur). */
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const boostRaw = useTransform(scrollYProgress, [0, 0.5, 1], [-35, 0, 35]);
+  const boost = useSpring(boostRaw, { stiffness: 60, damping: 22 });
+
 
   const angleRef = useRef(0);
   const inertiaRef = useRef(0); // °/s
@@ -218,6 +242,7 @@ export function Carousel3D() {
 
   return (
     <section
+      ref={sectionRef}
       id="boutique"
       aria-label="La collection en rotation — carrousel 3D"
       className="relative overflow-hidden border-y border-white/[0.06] bg-white/[0.02] py-20 lg:py-24"
@@ -268,6 +293,18 @@ export function Carousel3D() {
           className="carousel-scene relative mx-auto mt-10 h-[calc(clamp(168px,60vw,260px)+56px)] w-full cursor-grab touch-pan-y select-none focus-visible:outline-neon active:cursor-grabbing"
           style={{ "--card-w": "clamp(168px, 60vw, 260px)" } as React.CSSProperties}
         >
+          {/* Wrapper « boost scroll » — voir le docblock au-dessus de
+              scrollYProgress : rotation Y externe ±35° pilotée par la
+              progression de la section, sans jamais toucher au transform
+              du ring interne (drag/auto-rotation). preserve-3d maintient
+              l'espace 3D des cartes. */}
+          <motion.div
+            className="absolute left-1/2 top-1/2 h-0 w-0"
+            style={{
+              transformStyle: "preserve-3d",
+              rotateY: reduced ? 0 : boost,
+            }}
+          >
           {/* Anneau */}
           <div
             ref={ringRef}
@@ -331,6 +368,7 @@ export function Carousel3D() {
               </div>
             ))}
           </div>
+          </motion.div>
         </div>
 
         {/* Contrôles : flèches + points */}

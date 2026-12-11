@@ -7,6 +7,7 @@ import { productsBySlug, sectionVariant, themes } from "@/data/products";
 import type { SectionConfig } from "@/data/products";
 import { ProductImage } from "./ProductImage";
 import { PriceBlock } from "./PriceBlock";
+import { ParallaxFigure } from "./ParallaxFigure";
 
 /**
  * S2–S9 — Section produit plein écran, réutilisable et 100 % pilotée par
@@ -99,13 +100,19 @@ export function ProductSection({ section }: { section: SectionConfig }) {
                 transition={{ duration: 0.35, ease: "easeOut" }}
                 className="relative w-full"
               >
-                <ProductImage
-                  src={photo}
-                  hex={hex}
-                  label={section.variantName}
-                  alt={`${product.name} — ${section.variantName} · ${section.caption} (photo ${photoIndex + 1}/${gallery.length || 1})`}
-                  className="h-[48svh] w-full lg:h-[62svh]"
-                />
+                {/* Parallaxe douce de la photo (y ±34px, rotateX ±3°)
+                    — couche la plus interne : le fade du dessus reste
+                    sur son nœud, la photo vit à sa vitesse propre dans
+                    les 6 sections (depth par défaut = 1). */}
+                <ParallaxFigure alt={`${product.name} — ${section.variantName}`}>
+                  <ProductImage
+                    src={photo}
+                    hex={hex}
+                    label={section.variantName}
+                    alt={`${product.name} — ${section.variantName} · ${section.caption} (photo ${photoIndex + 1}/${gallery.length || 1})`}
+                    className="h-[48svh] w-full lg:h-[62svh]"
+                  />
+                </ParallaxFigure>
 
                 {/* Flèches de défilement — visibles dès 2 photos,
                     sans ouvrir la fiche produit */}

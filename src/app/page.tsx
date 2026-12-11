@@ -2,10 +2,12 @@ import { Header } from "@/components/site/Header";
 import { ChristmasSnow } from "@/components/site/ChristmasSnow";
 import { Hero } from "@/components/site/Hero";
 import { GoldMarquee } from "@/components/site/GoldMarquee";
+import { ScrollShowcase } from "@/components/site/ScrollShowcase";
 import { ProductSection } from "@/components/site/ProductSection";
 import { Accessories } from "@/components/site/Accessories";
 import { Collections } from "@/components/site/Collections";
 import { Carousel3D } from "@/components/site/Carousel3D";
+import { DepthDivider } from "@/components/site/DepthDivider";
 import { XmasVoucher } from "@/components/site/XmasVoucher";
 import { Advantages } from "@/components/site/Advantages";
 import { Reviews } from "@/components/site/Reviews";
@@ -148,11 +150,24 @@ export default function Home() {
         {/* Bandeau or défilant */}
         <GoldMarquee />
 
+        {/* S1a — La collection en orbite (scrollytelling épinglé :
+            IMPERATOR qui pivote au fil du scroll, satellites, pill #vedette) */}
+        <ScrollShowcase />
+
         {/* S1b — Collections (cartes catégories du pack visuel) */}
         <Collections />
 
-        {/* S2–S9 — Sections produit (pilotées par src/data/products.ts) */}
-        {sections.map((section) => (
+        {/* S2–S4 — premières sections produit (vedette, capsule, bureau RGB) */}
+        {sections.slice(0, 3).map((section) => (
+          <ProductSection key={section.id} section={section} />
+        ))}
+
+        {/* Respiration — cubes cadeaux, boules flottantes, anneau d'or */}
+        <DepthDivider variant="a" />
+
+        {/* S5–S7 — sections produit suivantes (bureau tiroir, bureau eau,
+            table de nuit space-capsule) */}
+        {sections.slice(3).map((section) => (
           <ProductSection key={section.id} section={section} />
         ))}
 
@@ -162,7 +177,10 @@ export default function Home() {
         {/* S8b — Chèque Noël 200 CHF (bureaux & cockpits, récupérable par e-mail) */}
         <XmasVoucher />
 
-        {/* S10 — Carrousel 3D */}
+        {/* Respiration — satellite table de nuit + cubes + boules */}
+        <DepthDivider variant="b" />
+
+        {/* S10 — Carrousel 3D (boost scroll via wrapper externe) */}
         <Carousel3D />
 
         {/* S11 — Avantages */}
@@ -173,6 +191,9 @@ export default function Home() {
 
         {/* S9 — Magazine : guides, astuces, entretien (blog SEO) */}
         <Magazine />
+
+        {/* Respiration — satellite bureau tiroir + anneau d'or */}
+        <DepthDivider variant="c" />
 
         {/* S13 — FAQ */}
         <Faq />

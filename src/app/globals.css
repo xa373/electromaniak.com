@@ -143,6 +143,13 @@ html.xmas {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  /* Police d'affichage du héros — la variable --font-italiana vient de
+     next/font (Italiana, posée sur <html>). `inline` : l'utilitaire
+     `font-display` reçoit la valeur telle quelle. Le nom du jeton
+     (--font-display) diffère volontairement de la variable next/font
+     (--font-italiana) : un même nom créerait un cycle var() car
+     @theme émet également :root { --font-display: … }. */
+  --font-display: var(--font-italiana), "Italiana", ui-serif, Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -636,6 +643,128 @@ html.xmas .xmas-glow-card::after {
   }
 }
 
+/* ————————————————————————————————————————————————————————
+   PRIX HÉROS — ÉPURÉ
+   Le héros ne conserve qu'un seul texte : le prix. Traitement
+   « étiquette de bijouterie » : chiffres géants en Italiana,
+   dégradé blanc → champagne, CHF en capitales dorées très
+   espacées, ancien prix barré fin, pilule rouge satinée existante
+   (.price-pill) pour la remise. Un seul ornement : le filet or.
+   Ombre portée douce pour la lisibilité sur la photo, et un léger
+   translateZ pour que le bloc se détache (le stage joue la
+   perspective via preserve-3d).
+———————————————————————————————————————————————————————— */
+
+/* Bloc complet — colonne centrée. PAS de filter ici : un drop-shadow
+   sur le groupe composait avec le voile ::before et produisait un
+   assombrissement taché/irrégulier. Chaque texte porte sa propre
+   ombre douce ; le voile ::before assure la lisibilité. */
+.hero-price {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transform: translateZ(30px);
+}
+
+/* Voile doux derrière le bloc — UNE seule ellipse radiale à paliers
+   longs (fondu progressif jusqu'à zéro : aucune bordure perceptible,
+   aucun « blob » taché), boîte asymétrique débordant largement vers la
+   droite et le bas — c'est là que la photo est la plus claire
+   (étagères éclairées de la porte vitrée). Le cœur plus profond
+   garantit l'or et le barré même sur les zones brûlées. */
+.hero-price::before {
+  content: "";
+  position: absolute;
+  inset: -55% -60% -66% -46%;
+  z-index: -1;
+  background: radial-gradient(
+    50% 54% at 47% 46%,
+    rgba(3, 5, 9, 0.64) 0%,
+    rgba(3, 5, 9, 0.44) 52%,
+    rgba(3, 5, 9, 0.2) 80%,
+    rgba(3, 5, 9, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* Filet or — unique ornement : trait 1px, fondu aux extrémités. */
+.hero-price-rule {
+  width: 76px;
+  height: 1px;
+  margin-bottom: 0.95rem;
+  background: linear-gradient(
+    90deg,
+    rgba(217, 180, 91, 0) 0%,
+    rgba(217, 180, 91, 0.95) 50%,
+    rgba(217, 180, 91, 0) 100%
+  );
+}
+
+/* Ligne montant — chiffres + devise sur la même baseline. */
+.hero-price-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+/* Chiffres géants — Italiana, blanc → champagne (dégradé TextClip).
+   Ombre portée GLYPHE (drop-shadow suit les lettres dégradées). */
+.hero-price-amount {
+  font-family: var(--font-italiana), "Italiana", ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 4.6vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: 0.015em;
+  background: linear-gradient(180deg, #ffffff 34%, #f7ecc8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(3, 5, 9, 0.6));
+}
+
+/* CHF — capitales champagne (token --gold-soft, plus lumineux que
+   l'or plein : se détache mieux sur la vitrine), très espacées,
+   centrage optique via text-indent (compense le tracking du dernier
+   caractère). Un cran plus grand : la devise doit se lire d'un coup
+   d'œil. */
+.hero-price-currency {
+  font-family: var(--font-italiana), "Italiana", ui-serif, Georgia, serif;
+  font-size: clamp(1.25rem, 1.7vw, 1.7rem);
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  /* Ombre de contact resserrée + lueur champagne : les pleins fins
+     d'Italiana restent dessinés même sur les zones claires. */
+  text-shadow:
+    0 2px 14px rgba(3, 5, 9, 0.75),
+    0 0 20px rgba(217, 180, 91, 0.3);
+}
+
+/* Ancien prix — barré fin et élégant, blanc adouci ; ombre douce pour
+   tenir sur les étagères claires de la photo. */
+.hero-price-compare {
+  font-family: var(--font-italiana), "Italiana", ui-serif, Georgia, serif;
+  font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 10px rgba(3, 5, 9, 0.65);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  /* Barré plus discret que les chiffres : il signe l'ancien prix sans
+     l'étouffer (les chiffres Italiana sont fins). */
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+}
+
+/* La remise garde la pilule rouge satinée existante (.price-pill)
+   — italique non : simplement Poppins semibold, lisible. */
+.hero-price .price-pill {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
 /* ——— Finitions vitrine (reprises de la référence) ——— */
 
 /* Halo LED autour de l'anneau du cockpit — bloom chaud typique du showroom.
@@ -979,4 +1108,275 @@ html.xmas .xmas-glow-card::after {
   .ambient-bokeh {
     transform: none;
   }
+}
+
+/* ————————————————————————————————————————————————————————
+   SCROLLYTELLING — « La collection en orbite » (ScrollShowcase)
+   Orbes locaux de la scène épinglée : même recette que les orbes
+   ambiants (dégradés radiaux à paliers d'alpha — zéro filter blur),
+   légèrement plus présents car la scène est épinglée et dépouillée.
+   Positions/tailles 100 % déterministes côté composant (hydratation
+   stable). transform/opacity uniquement.
+———————————————————————————————————————————————————————— */
+
+.showcase-orb {
+  position: absolute;
+  display: block;
+  border-radius: 9999px;
+  animation:
+    showcase-float var(--showcase-float-d, 12s) ease-in-out
+      var(--showcase-float-delay, 0s) infinite alternate,
+    ambient-twinkle var(--showcase-tw-d, 8s) ease-in-out
+      var(--showcase-tw-delay, 0s) infinite alternate;
+}
+/* Tons repris du code couleur Noël — or, rouge cadeau, blanc neige. */
+.showcase-orb--or {
+  background: radial-gradient(
+    circle,
+    rgba(247, 236, 200, 0.9) 0%,
+    rgba(217, 180, 91, 0.32) 40%,
+    rgba(217, 180, 91, 0) 72%
+  );
+}
+.showcase-orb--rouge {
+  background: radial-gradient(
+    circle,
+    rgba(232, 50, 60, 0.85) 0%,
+    rgba(232, 50, 60, 0.28) 40%,
+    rgba(232, 50, 60, 0) 72%
+  );
+}
+.showcase-orb--blanc {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.3) 38%,
+    rgba(255, 255, 255, 0) 70%
+  );
+}
+@keyframes showcase-float {
+  from {
+    transform: translateY(-12px);
+  }
+  to {
+    transform: translateY(12px);
+  }
+}
+
+/* ————————————————————————————————————————————————————————
+   SCÈNES DE PROFONDEUR — DIVIDERS (DepthDivider)
+   Bandes décoratives inter-sections : cubes cadeaux (vrais cubes CSS
+   6 faces), boules de Noël flottantes (sphères .bauble-sphere-*
+   réutilisées SANS fil) et anneaux d'or inclinés en rotation lente.
+   Tout vit en transform/opacity ; les animations CSS sont tuées sous
+   prefers-reduced-motion (le bloc media queries ci-dessous) et les
+   parallaxe/velocities JS rendent une scène statique via le composant.
+———————————————————————————————————————————————————————— */
+
+/* Cube cadeau — la taille passe par --cube ; chaque face se place à
+   ±cube/2 sur son axe. 6 faces = solide opaque quel que soit l'angle. */
+.depth-cube {
+  position: absolute;
+  width: var(--cube, 56px);
+  height: var(--cube, 56px);
+  transform-style: preserve-3d;
+  animation: depth-cube-spin var(--cube-dur, 24s) ease-in-out
+    var(--cube-delay, 0s) infinite;
+}
+.depth-cube-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.depth-cube-face--front {
+  transform: translateZ(calc(var(--cube, 56px) / 2));
+}
+.depth-cube-face--back {
+  transform: rotateY(180deg) translateZ(calc(var(--cube, 56px) / 2));
+}
+.depth-cube-face--right {
+  transform: rotateY(90deg) translateZ(calc(var(--cube, 56px) / 2));
+}
+.depth-cube-face--left {
+  transform: rotateY(-90deg) translateZ(calc(var(--cube, 56px) / 2));
+}
+.depth-cube-face--top {
+  transform: rotateX(90deg) translateZ(calc(var(--cube, 56px) / 2));
+}
+.depth-cube-face--bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--cube, 56px) / 2));
+}
+
+/* Habillage des faces — satin cadeau de l'édition Noël */
+.depth-face-rouge {
+  background: linear-gradient(135deg, #f0585f 0%, #c02833 52%, #8e1521 100%);
+}
+.depth-face-vert {
+  background: linear-gradient(135deg, #3fa06a 0%, #1d6b3c 55%, #14532d 100%);
+}
+/* Face « pois » — ronds rouges sur papier blanc cassé (motif cadeau) */
+.depth-face-pois {
+  background-image:
+    radial-gradient(
+      circle at center,
+      rgba(232, 50, 60, 0.85) 0 1.4px,
+      transparent 2px
+    ),
+    linear-gradient(135deg, #ffffff 0%, #f4f1ea 60%, #e3ddd0 100%);
+  background-size:
+    11px 11px,
+    100% 100%;
+}
+/* Face « bonbon » — lisières sucre d'orge sur satin rouge (.xmas-stripes) */
+.depth-face-bonbon {
+  background-image: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.9) 0 6px,
+      transparent 6px 12px
+    ),
+    linear-gradient(135deg, #f0585f 0%, #c02833 55%, #8e1521 100%);
+}
+
+/* Ruban or vertical croisant chaque face du cube */
+.depth-ribbon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 16%;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(154, 122, 28, 0.95) 0%,
+    #e9d9a8 45%,
+    #c9a227 100%
+  );
+}
+
+@keyframes depth-cube-spin {
+  0% {
+    transform: rotateX(-18deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateX(10deg) rotateY(180deg);
+  }
+  100% {
+    transform: rotateX(-18deg) rotateY(360deg);
+  }
+}
+
+/* Boule flottante — la sphère 3D vient de .bauble-sphere + variante ;
+   .depth-orn ajoute uniquement la respiration verticale. */
+.depth-orn {
+  position: absolute;
+  display: block;
+  animation: depth-float var(--depth-float-d, 9s) ease-in-out
+    var(--depth-float-delay, 0s) infinite alternate;
+}
+@keyframes depth-float {
+  from {
+    transform: translateY(-9px);
+  }
+  to {
+    transform: translateY(11px);
+  }
+}
+
+/* Anneau d'or en orbite — disque incliné (rotateX 72°) en rotation
+   lente autour de son axe : l'objet « bijou » de la scène. La
+   perspective vient du wrapper .depth-ring-wrap. */
+.depth-ring-wrap {
+  position: absolute;
+  perspective: 900px;
+}
+.depth-ring {
+  width: var(--ring, 280px);
+  height: var(--ring, 280px);
+  border: 1.5px solid rgba(217, 180, 91, 0.55);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 0 24px rgba(217, 180, 91, 0.18),
+    0 0 18px rgba(217, 180, 91, 0.12);
+  animation: depth-ring-spin var(--ring-dur, 26s) linear infinite;
+}
+@keyframes depth-ring-spin {
+  from {
+    transform: rotateX(72deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(72deg) rotateZ(360deg);
+  }
+}
+
+/* Accessibilité — prefers-reduced-motion : objets STATIQUES (le cube
+   garde une pose trois-quarts lisible, l'anneau reste incliné). */
+@media (prefers-reduced-motion: reduce) {
+  .showcase-orb,
+  .depth-cube,
+  .depth-orn,
+  .depth-ring {
+    animation: none !important;
+  }
+  .depth-cube {
+    transform: rotateX(-18deg) rotateY(24deg);
+  }
+  .depth-ring {
+    transform: rotateX(72deg) rotateZ(20deg);
+  }
+}
+
+/* ——— Accessoires de la scène épinglée (ScrollShowcase) ——— */
+
+/* Filet or au sol — trait 1px, or plein au centre, fondu aux extrémités. */
+.showcase-floor-line {
+  background: linear-gradient(
+    90deg,
+    rgba(217, 180, 91, 0) 0%,
+    rgba(217, 180, 91, 0.75) 18%,
+    rgba(247, 236, 200, 0.95) 50%,
+    rgba(217, 180, 91, 0.75) 82%,
+    rgba(217, 180, 91, 0) 100%
+  );
+}
+
+/* Ombre de contact du produit central — ellipse douce posée au sol.
+   Le blur est STATIQUE (petite surface, coût fixe, aucune animation). */
+.showcase-contact-shadow {
+  border-radius: 9999px;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(3, 5, 9, 0.6) 0%,
+    rgba(3, 5, 9, 0.3) 48%,
+    rgba(3, 5, 9, 0) 76%
+  );
+  filter: blur(6px);
+}
+
+/* Pilule fantôme — verre dépoli, bord blanc doux : LE seul texte de la
+   scène. Focus visible or (cohérence bijouterie du héros). */
+.showcase-pill {
+  min-height: 44px;
+  padding: 0.7rem 1.4rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 30px rgba(3, 5, 9, 0.35);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+.showcase-pill:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+}
+.showcase-pill:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
 }

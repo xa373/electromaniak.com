@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useTilt3D } from "@/hooks/use-tilt-3d";
 import { Reveal } from "./Reveal";
+import { ParallaxFigure } from "./ParallaxFigure";
 
 /**
  * S1b — Collections (#collections) : les trois cartes catégories du pack
@@ -49,13 +49,20 @@ function CollectionCard({
       className="glass-card tilt-host group relative block overflow-hidden rounded-2xl"
     >
       <div className="relative aspect-square overflow-hidden">
-        <Image
+        {/* Parallaxe SUBTLE (depth 0.6 → ±20px) sur la photo interne —
+            les transforms restent séparés : Reveal (wrapper) > tilt
+            (ancre) > parallaxe (figure). Le bleed 12 % du wrapper évite
+            tout liseré vide quand la photo glisse dans son cadre. */}
+        <ParallaxFigure
           src={item.src}
           alt={item.alt}
           width={716}
           height={724}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          depth={0.6}
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+          wrapperClassName="h-full w-full"
+          bleed={0.12}
         />
         {/* Voile de lisibilité — dégradé bas obsidienne */}
         <span

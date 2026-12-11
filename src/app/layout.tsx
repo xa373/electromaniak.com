@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Poppins } from "next/font/google";
+import { Italiana, Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { AmbientScene } from "@/components/site/AmbientScene";
@@ -11,6 +11,21 @@ const poppins = Poppins({
   weight: ["300", "400", "500", "600", "700"],
   display: "swap",
   variable: "--font-poppins",
+});
+
+/* Italiana — police d'affichage « étiquette de bijouterie » du héros.
+   Un seul usage : les chiffres du prix (voir .hero-price-* dans globals.css).
+   La variable --font-italiana est posée sur <html> puis mappée dans
+   @theme inline (globals.css) sous le nom --font-display, d'où sort
+   l'utilitaire `font-display`. NB : la variable next/font ne peut PAS
+   s'appeler --font-display elle-même — @theme émet aussi :root
+   { --font-display: … } et un même nom créerait un cycle var() (la
+   police retomberait silencieusement sur Poppins). */
+const italiana = Italiana({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-italiana",
 });
 
 export const metadata: Metadata = {
@@ -97,7 +112,7 @@ export default function RootLayout({
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${poppins.variable} xmas dark`}
+      className={`${poppins.variable} ${italiana.variable} xmas dark`}
     >
       <head>
         {/* Balise Google GTM — copiée après <head> comme demandé */}
