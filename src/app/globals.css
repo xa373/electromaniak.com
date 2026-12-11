@@ -185,12 +185,16 @@ html.xmas {
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
+    /* L'arrière-plan COUPE aux bords : aucun débordement horizontal
+       (calques parallaxe, scènes pleine largeur, ombres larges…). */
+    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-poppins), ui-sans-serif, system-ui, -apple-system,
       "Segoe UI", sans-serif;
     font-weight: 400;
+    overflow-x: clip;
   }
   ::selection {
     background: rgba(46, 232, 110, 0.3);
@@ -353,53 +357,29 @@ html.xmas .glass-card:hover {
 }
 
 /* ————————————————————————————————————————————————————————
-   ÉDITION NOËL — habillage « prix-cadeau »
-   Le prix devient un paquet emballé : écrin rouge satiné,
-   ruban d'or croisé, halo festif. Inactif sans html.xmas.
-———————————————————————————————————————————————————— */
-.gift-price {
-  position: relative;
+   ÉDITION NOËL — habillage des prix
+   Les anciens prix-cadeaux (écrin rouge + ruban vert à pois
+   blancs) ont été RETIRÉS à la demande : plus aucun décor
+   « cadeau » à l'écran. Les prix restent sobres et premium
+   via la pilule rouge satinée .price-pill (sans html.xmas,
+   aucune transformation).
+———————————————— */
+.price-pill {
   display: inline-block;
   transition: transform 0.25s ease;
 }
-html.xmas .gift-price {
+html.xmas .price-pill {
   color: #ffffff;
   background: linear-gradient(135deg, #C02833 0%, #8E1521 100%);
   border-radius: 0.85rem;
-  padding: 0.3rem 1rem 0.35rem 1.5rem;
+  padding: 0.3rem 1rem 0.35rem;
   box-shadow:
     0 10px 26px rgba(164, 22, 35, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
-/* Ruban vertical VERT à pois blancs du paquet — l'alliance rouge/vert */
-html.xmas .gift-price::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0.5rem;
-  width: 0.38rem;
-  border-radius: 999px;
-  background:
-    radial-gradient(circle at 50% 2px, #FFFFFF 0 0.85px, transparent 1.15px) 0 0 / 100% 7px repeat-y,
-    linear-gradient(180deg, #2E8B57, #1D6B3C 55%, #2E8B57);
-  box-shadow: 0 0 6px rgba(29, 107, 60, 0.55);
-}
-/* Boucle verte du ruban (nœud du cadeau) */
-html.xmas .gift-price::after {
-  content: "";
-  position: absolute;
-  top: -0.45rem;
-  left: 0.3rem;
-  width: 0.82rem;
-  height: 0.55rem;
-  background:
-    radial-gradient(circle at 30% 50%, #DFEFE3 0 34%, transparent 36%),
-    radial-gradient(circle at 72% 50%, #DFEFE3 0 34%, transparent 36%),
-    radial-gradient(circle at 50% 55%, #1D6B3C 0 24%, transparent 26%);
-  filter: drop-shadow(0 1px 2px rgba(122, 15, 28, 0.45));
-}
-html.xmas .gift-price:hover {
-  transform: translateY(-2px) rotate(-1deg);
+html.xmas .price-pill:hover {
+  transform: translateY(-2px);
 }
 
 /* Lueur dorée festive pour encadrés spéciaux (bandeau Noël, total panier) */
@@ -632,6 +612,22 @@ html.xmas .xmas-glow-card::after {
 .vitrine-stage {
   isolation: isolate;
   transform-style: preserve-3d;
+}
+
+/* Flottement du produit détouré (héros mobile) — respiration douce,
+   désactivée pour prefers-reduced-motion. */
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.hero-float {
+  animation: hero-float 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-float {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

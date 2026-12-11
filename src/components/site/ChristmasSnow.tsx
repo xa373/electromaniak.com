@@ -98,13 +98,14 @@ export function ChristmasSnow() {
 
     const seed = () => {
       const area = width * height;
-      // Densité « neige généreuse » : ~1 flocon / 7 500 px, plafonné pour la perf
-      const count = Math.min(240, Math.max(90, Math.round(area / 7500)));
+      // Densité « neige généreuse » demandée : ~1 flocon / 4 200 px,
+      // plafonnée pour la perf (DPR déjà plafonné à 2).
+      const count = Math.min(400, Math.max(150, Math.round(area / 4200)));
       flakes.length = 0;
       for (let i = 0; i < count; i++) {
-        // Répartition par plan : 45 % loin, 40 % moyen, 15 % premier plan
+        // Répartition par plan : 42 % loin, 38 % moyen, 20 % premier plan
         const dice = Math.random();
-        const sprite = dice < 0.45 ? 0 : dice < 0.85 ? 1 : 2;
+        const sprite = dice < 0.42 ? 0 : dice < 0.8 ? 1 : 2;
         const depth = sprite === 0 ? 0.7 : sprite === 1 ? 1 : 1.55;
         flakes.push({
           x: Math.random() * width,
@@ -118,7 +119,7 @@ export function ChristmasSnow() {
           sprite,
         });
       }
-      const sparkCount = Math.round(count / 10);
+      const sparkCount = Math.round(count / 8);
       sparks.length = 0;
       for (let i = 0; i < sparkCount; i++) {
         sparks.push({

@@ -182,10 +182,11 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       {/* Nav — entête incrusté : voile dégradé permanent, JAMAIS de barre blanche.
-          Pas de bandeau promo : l'entête flotte directement sur le décor. */}
+          Voile renforcé : l'entête reste lisible même sur l'enseigne claire
+          de la vitrine (contrasté, il « ressort » comme demandé). */}
       <nav
         aria-label="Navigation principale"
-        className="bg-gradient-to-b from-[#050507]/80 via-[#050507]/40 to-transparent"
+        className="bg-[linear-gradient(180deg,rgba(4,5,8,0.88)_0%,rgba(4,5,8,0.62)_46%,rgba(4,5,8,0)_100%)]"
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px]">
           <Link

@@ -3,7 +3,11 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { explainDbError } from "@/lib/db-bootstrap";
 import { pushOrderToWooCommerce } from "@/lib/woo";
-import { createCheckoutSession, stripeConfigured } from "@/lib/stripe";
+import {
+  createCheckoutSession,
+  stripeConfigured,
+  stripeNotConfiguredDetail,
+} from "@/lib/stripe";
 import { productsBySlug } from "@/data/products";
 
 /**
@@ -160,7 +164,9 @@ export async function POST(request: Request) {
           stripeError = session.detail ?? session.error ?? "Erreur Stripe inconnue.";
         }
       } else {
-        stripeError = "Paiement Stripe non configuré sur le serveur (STRIPE_SECRET_KEY absente).";
+        // Erreur serveur explicite — renvoyée UNIQUEMENT si la variable est
+        // vide (lecture request-time, jamais de clé dans la réponse).
+        stripeError = stripeNotConfiguredDetail();
       }
     }
 

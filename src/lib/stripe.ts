@@ -1,9 +1,18 @@
 /**
  * Stripe Checkout — côté serveur UNIQUEMENT (la clé secrète ne quitte
- * jamais l'API : jamais dans un composant client).
+ * jamais l'API : jamais dans un composant client, jamais dans le bundle
+ * frontend, jamais dans les logs, jamais dans /api/health).
  *
  * Configuration (variable d'environnement Hostinger) :
  *   STRIPE_SECRET_KEY=sk_live_…   (ou sk_test_… pour le mode test)
+ *
+ * ⚠️ Règle critique : la clé est lue EXCLUSIVEMENT au moment de la
+ * requête, en scope de fonction, via process.env.STRIPE_SECRET_KEY.
+ * AUCUNE lecture au niveau du module : une constante évaluée à
+ * l'import est figée au build (standalone) — c'est ce qui rendait la
+ * clé « absente » sur Hostinger alors qu'elle était définie dans
+ * hPanel. Sans NEXT_PUBLIC_ (jamais côté client), jamais mise en
+ * cache au chargement du module.
  *
  * Flux :
  *   1. POST /api/orders enregistre la commande (SQLite + WooCommerce)
@@ -13,47 +22,92 @@
  *      /api/orders/verify vérifie le paiement et passe la commande en
  *      statut « payée ».
  *
- * Si la clé est absente ou Stripe injoignable, la commande reste valable :
- * le marchand encaisse ensuite via le lien de paiement WooCommerce (mode
- * dégradé explicite, jamais de fausse promesse d'encaissement). La Raison
- * exacte de l'échec est renvoyée au client (champ stripeError) et visible
- * publiquement sur /api/health — diagnostic possible à distance.
+ * Diagnostic : GET /api/stripe/diagnostic indique UNIQUEMENT si la clé
+ * est présente (true/false) + le mode test/live. La valeur de la clé
+ * n'est jamais renvoyée, jamais loggée.
+ *
+ * Si la clé est vide, une erreur serveur explicite est renvoyée et la
+ * commande reste valable : le marchand encaisse ensuite via le lien de
+ * paiement WooCommerce (mode dégradé, jamais de fausse promesse).
  */
 
 import Stripe from "stripe";
 import { productsBySlug } from "@/data/products";
 
-const SECRET_KEY = process.env.STRIPE_SECRET_KEY ?? "";
+/**
+ * Lecture de la clé UNIQUEMENT au moment de l'appel (request-time).
+ * Toujours une lecture fraîche de process.env — jamais de constante
+ * de module, jamais de valeur par défaut autres que vide.
+ */
+function readSecretKey(): string {
+  return process.env.STRIPE_SECRET_KEY ?? "";
+}
+
 /** URL de base pour les redirections Stripe (prod = https://electromaniak.com). */
 const BASE_URL =
   (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "") || "http://localhost:3000";
 
-let client: Stripe | null = null;
+/**
+ * Client Stripe construit à la volée. Le cache ne conserve que
+ * l'INSTANCE Stripe (objet SDK) et la longueur/empreinte de la clé —
+ * jamais la clé elle-même en lisible — et se reconstruit si la
+ * variable d'environnement change (redéploiement, rotation de clé).
+ */
+let cachedClient: Stripe | null = null;
+let cachedKeyFingerprint = "";
 
-function stripeClient(): Stripe | null {
-  if (!SECRET_KEY.startsWith("sk_")) return null;
-  if (!client) {
-    try {
-      // Sans apiVersion explicite : le SDK utilise sa version épinglée
-      // (2026-11-18.endive) — stable au redéploiement.
-      client = new Stripe(SECRET_KEY, { typescript: true });
-    } catch (error) {
-      // Ne doit JAMAIS casser la prise de commande : dégradé + diagnostic.
-      console.error("[stripe] client non initialisé:", error);
-      return null;
-    }
+function fingerprint(key: string): string {
+  // Empreinte non réversible (longueur + 2 dérivés courts) —
+  // impossible de reconstruire la clé, suffit à détecter un changement.
+  let h = 0;
+  for (let i = 0; i < key.length; i++) {
+    h = (h * 31 + key.charCodeAt(i)) | 0;
   }
-  return client;
+  return `${key.length}:${h.toString(36)}`;
 }
 
+function stripeClient(): Stripe | null {
+  const key = readSecretKey(); // ← lu à CHAQUE requête
+  if (!key.startsWith("sk_")) return null;
+
+  const fp = fingerprint(key);
+  if (cachedClient && cachedKeyFingerprint === fp) return cachedClient;
+
+  try {
+    // Sans apiVersion explicite : le SDK utilise sa version épinglée
+    // — stable au redéploiement.
+    cachedClient = new Stripe(key, { typescript: true });
+    cachedKeyFingerprint = fp;
+    return cachedClient;
+  } catch (error) {
+    // Ne doit JAMAIS casser la prise de commande : dégradé + diagnostic.
+    // On ne logue JAMAIS la clé — uniquement le fait que l'init a échoué.
+    console.error("[stripe] client non initialisé");
+    return null;
+  }
+}
+
+/**
+ * Présence de la clé — vérifiée UNIQUEMENT via Boolean(process.env.…)
+ * au moment de la requête. Aucun appel au chargement du module.
+ */
 export function stripeConfigured(): boolean {
-  return SECRET_KEY.startsWith("sk_");
+  return Boolean(readSecretKey());
 }
 
 /** « test » | « live » si configurée, sinon null — jamais la clé elle-même. */
 export function stripeMode(): "test" | "live" | null {
-  if (!stripeConfigured()) return null;
-  return SECRET_KEY.startsWith("sk_live_") ? "live" : "test";
+  const key = readSecretKey();
+  if (!key) return null;
+  return key.startsWith("sk_live_") ? "live" : "test";
+}
+
+/**
+ * Erreur serveur explicite — renvoyée UNIQUEMENT quand la variable est
+ * vide. Ne mentionne que le NOM de la variable, jamais une valeur.
+ */
+export function stripeNotConfiguredDetail(): string {
+  return "STRIPE_SECRET_KEY absente sur le serveur — ajoutez la variable dans hPanel puis redéployez.";
 }
 
 /**
@@ -64,7 +118,7 @@ function explainStripeError(error: unknown): string {
   if (error instanceof Stripe.errors.StripeError) {
     switch (error.type) {
       case "StripeAuthenticationError":
-        return "Clé API Stripe refusée (clé invalide, révoquée ou mauvaise mode test/live).";
+        return "Clé API Stripe refusée (clé invalide, révoquée ou mauvais mode test/live).";
       case "StripePermissionError":
         return "La clé Stripe n'a pas les permissions nécessaires sur ce compte.";
       case "StripeInvalidRequestError":
@@ -107,12 +161,21 @@ export interface CheckoutResult {
  * jamais ceux du client). Renvoie l'URL de paiement ou la cause d'échec.
  */
 export async function createCheckoutSession(input: CheckoutInput): Promise<CheckoutResult> {
+  // Lecture request-time : si la variable est vide → erreur explicite.
+  if (!readSecretKey()) {
+    return {
+      url: null,
+      error: "stripe-non-configure",
+      detail: stripeNotConfiguredDetail(),
+    };
+  }
+
   const stripe = stripeClient();
   if (!stripe) {
     return {
       url: null,
       error: "stripe-non-configure",
-      detail: "STRIPE_SECRET_KEY absente ou invalide sur le serveur.",
+      detail: "Client Stripe indisponible — vérifiez STRIPE_SECRET_KEY.",
     };
   }
 
@@ -192,10 +255,12 @@ export interface StripeDiagnosis {
 
 /**
  * Diagnostic complet pour /api/health : clé présente ? quel mode ?
- * l'API répond-elle réellement ? (Appel léger, aucune donnée sensible.)
+ * l'API répond-elle réellement ? (Appel léger, aucune donnée sensible,
+ * JAMAIS la valeur de la clé.)
  */
 export async function stripeDiagnose(): Promise<StripeDiagnosis> {
-  const configured = stripeConfigured();
+  // Lectures request-time uniquement.
+  const configured = Boolean(readSecretKey());
   const mode = stripeMode();
   if (!configured) {
     return {

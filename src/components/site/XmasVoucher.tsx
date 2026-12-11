@@ -96,7 +96,21 @@ export function XmasVoucher() {
       aria-label="Chèque Noël de 200 CHF — bureaux et cockpits"
       className="relative hidden overflow-hidden py-20 xmas:block lg:py-24"
     >
-      {/* Barres d'alliance rouge-vert à ronds blancs — haut et bas de section */}
+      {/* Plan 0 — scène « piliers rouges » fournie (profondeur, coupée aux bords) */}
+      <div aria-hidden="true" className="absolute inset-0">
+        <Image
+          src="/images/hero/scene-piliers.webp"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover opacity-45"
+        />
+      </div>
+      {/* Voile obsidienne — lisibilité du contenu au-dessus de la scène */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-[#0B0C0F]/84 via-[#0B0C0F]/58 to-[#0B0C0F]/90"
+      />
       <div aria-hidden="true" className="xmas-alliance-bar absolute inset-x-0 top-0 h-2.5" />
       <div aria-hidden="true" className="xmas-alliance-bar absolute inset-x-0 bottom-0 h-2.5" />
       {/* Halo festif très discret */}
@@ -140,7 +154,7 @@ export function XmasVoucher() {
                     Chèque Noël
                   </p>
                   <p className="mt-2 flex items-baseline gap-2 text-5xl font-bold tracking-tight text-arena md:text-6xl">
-                    <span className="gift-price">200&nbsp;CHF</span>
+                    <span className="price-pill">200&nbsp;CHF</span>
                   </p>
                   <p className="mt-3 text-sm font-medium text-arena/70">
                     Offert pour l&apos;achat d&apos;un bureau ou d&apos;un cockpit gaming
