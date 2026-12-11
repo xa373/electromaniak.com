@@ -132,7 +132,10 @@ function JsonLd() {
 
 export default function Home() {
   return (
-    <div className="flex min-h-svh flex-col">
+    // z-10 relatif : TOUT le contenu se peint au-dessus de la scène
+    // ambiante fixe (AmbientScene, z-0 montée dans layout.tsx) — la neige
+    // (z-[45]), le header (z-50) et les portails restent devant.
+    <div className="relative z-10 flex min-h-svh flex-col">
       <JsonLd />
       {/* Édition Noël — neige + étoiles (canvas non bloquant, sans cadeaux) */}
       <ChristmasSnow />

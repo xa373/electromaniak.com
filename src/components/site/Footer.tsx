@@ -29,7 +29,7 @@ export function Footer() {
     <footer
       id="contact"
       aria-label="Contact et informations légales"
-      className="mt-auto bg-arena-deep pb-[max(0px,env(safe-area-inset-bottom))]"
+      className="mt-auto bg-arena-deep/75 pb-[max(0px,env(safe-area-inset-bottom))]"
     >
       {/* Édition Noël — barre d'alliance rouge-vert à ronds blancs en couronne */}
       <div aria-hidden="true" className="xmas-alliance-bar hidden h-2.5 w-full xmas:block" />

@@ -3,6 +3,7 @@
 import { MessageCircle, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { advantages } from "@/data/content";
 import { useTilt3D } from "@/hooks/use-tilt-3d";
+import { Reveal } from "./Reveal";
 
 const ICONS = {
   truck: Truck,
@@ -27,10 +28,16 @@ export function Advantages() {
           Pourquoi choisir ElectroManiak
         </h2>
 
+        {/* Cartes avantages — révélation une fois, stagger par colonne
+            (modulo 4) ; h-full conserve l'égalité des hauteurs. */}
         <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          {advantages.map((adv) => {
+          {advantages.map((adv, i) => {
             const Icon = ICONS[adv.icon];
-            return <AdvantageCard key={adv.title} adv={adv} icon={Icon} />;
+            return (
+              <Reveal key={adv.title} className="h-full" delay={(i % 4) * 0.06}>
+                <AdvantageCard adv={adv} icon={Icon} />
+              </Reveal>
+            );
           })}
         </div>
       </div>
@@ -50,7 +57,7 @@ function AdvantageCard({
   return (
     <article
       ref={tiltRef}
-      className="glass-card tilt-host relative p-6"
+      className="glass-card tilt-host relative h-full p-6"
     >
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-neon/15">
         <Icon className="h-6 w-6 text-neon" aria-hidden="true" />

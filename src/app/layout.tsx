@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { AmbientScene } from "@/components/site/AmbientScene";
 import { site } from "@/data/site";
 
 const poppins = Poppins({
@@ -105,6 +106,10 @@ export default function RootLayout({
         </Script>
       </head>
       <body className="antialiased bg-background text-foreground">
+        {/* Scène ambiante site entier — décor fixe derrière TOUT le contenu
+            (z-0) : aurores, bokeh, vignette, grain, projecteur. Montée UNE
+            fois ici, avant {children}, pour couvrir chaque page. */}
+        <AmbientScene />
         {children}
         <Toaster
           position="bottom-center"

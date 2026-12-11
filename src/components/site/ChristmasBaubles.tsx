@@ -97,7 +97,17 @@ function BaubleFigure({ b }: { b: Bauble & { desktopOnly?: true } }) {
   );
 }
 
-export function ChristmasBaubles() {
+/** Props de la guirlande — composition contrôlable par le monteur. */
+interface ChristmasBaublesProps {
+  /** Inclure la rangée mobile allégée (3 boules, masquée ≥ md) ?
+   *  Défaut : true. Passer false quand la guirlande est montée dans un
+   *  conteneur DÉJÀ réservé au desktop (ex. le stage vitrine du héros,
+   *  lui-même `hidden md:block`) — évite un DOM fantôme inutile et tout
+   *  risque de collision avec la maquette mobile, volontairement dense. */
+  mobile?: boolean;
+}
+
+export function ChristmasBaubles({ mobile = true }: ChristmasBaublesProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -159,12 +169,14 @@ export function ChristmasBaubles() {
       {FRONT_ROW.map((b, i) => (
         <BaubleFigure key={`front-${i}`} b={b} />
       ))}
-      {/* Mobile — composition allégée : 3 boules seulement */}
-      <div className="md:hidden">
-        {MOBILE_ROW.map((b, i) => (
-          <BaubleFigure key={`mobile-${i}`} b={b} />
-        ))}
-      </div>
+      {/* Mobile — composition allégée : 3 boules seulement (optionnelle) */}
+      {mobile && (
+        <div className="md:hidden">
+          {MOBILE_ROW.map((b, i) => (
+            <BaubleFigure key={`mobile-${i}`} b={b} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

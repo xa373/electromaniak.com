@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useTilt3D } from "@/hooks/use-tilt-3d";
+import { Reveal } from "./Reveal";
 
 /**
  * S1b — Collections (#collections) : les trois cartes catégories du pack
@@ -121,8 +122,13 @@ export function Collections() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {COLLECTIONS.map((item) => (
-            <CollectionCard key={item.title} item={item} />
+          {/* Révélation au défilement — stagger 0 / 0.08 / 0.16 s, une seule
+              fois. Reveal ENVELOPPE la carte : le tilt 3D garde son inline
+              transform sur l'élément ancre, sans conflit. */}
+          {COLLECTIONS.map((item, i) => (
+            <Reveal key={item.title} delay={i * 0.08}>
+              <CollectionCard item={item} />
+            </Reveal>
           ))}
         </div>
       </div>

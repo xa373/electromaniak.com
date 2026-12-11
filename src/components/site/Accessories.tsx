@@ -15,6 +15,7 @@ import { useUi } from "@/store/ui";
 import { useMounted } from "@/hooks/use-mounted";
 import { useTilt3D } from "@/hooks/use-tilt-3d";
 import { ProductImage } from "./ProductImage";
+import { Reveal } from "./Reveal";
 
 /** Carte accessoire : photo, flèches de défilement, prix, ajout rapide. */
 function AccessoryCard({ product }: { product: Product }) {
@@ -43,7 +44,7 @@ function AccessoryCard({ product }: { product: Product }) {
   return (
     <article
       ref={tiltRef}
-      className="glass-card tilt-host group relative flex flex-col overflow-hidden"
+      className="glass-card tilt-host group relative flex h-full flex-col overflow-hidden"
     >
       {/* Photo + flèches (comme les sections produit) */}
       <div className="relative">
@@ -195,10 +196,13 @@ export function Accessories() {
           </p>
         </div>
 
-        {/* Grille accessoires */}
+        {/* Grille accessoires — révélation une fois, stagger par colonne
+            (modulo 3) ; h-full conserve l'égalité des hauteurs de cartes. */}
         <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {accessories.map((p) => (
-            <AccessoryCard key={p.slug} product={p} />
+          {accessories.map((p, i) => (
+            <Reveal key={p.slug} className="h-full" delay={(i % 3) * 0.07}>
+              <AccessoryCard product={p} />
+            </Reveal>
           ))}
         </div>
       </div>

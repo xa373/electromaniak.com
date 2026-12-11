@@ -6,6 +6,7 @@ import { ArrowRight, BadgeCheck, Gift, Loader2, Mail, Snowflake } from "lucide-r
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { useTilt3D } from "@/hooks/use-tilt-3d";
+import { Reveal } from "./Reveal";
 
 /**
  * S8b — Chèque Noël (#cheque-noel) : 200 CHF offerts pour l'achat
@@ -106,10 +107,11 @@ export function XmasVoucher() {
           className="object-cover opacity-45"
         />
       </div>
-      {/* Voile obsidienne — lisibilité du contenu au-dessus de la scène */}
+      {/* Voile obsidienne — lisibilité du contenu au-dessus de la scène
+          (alpha ≥ 0.6 partout où du texte de corps est posé) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-[#0B0C0F]/84 via-[#0B0C0F]/58 to-[#0B0C0F]/90"
+        className="absolute inset-0 bg-gradient-to-b from-[#0B0C0F]/84 via-[#0B0C0F]/62 to-[#0B0C0F]/90"
       />
       <div aria-hidden="true" className="xmas-alliance-bar absolute inset-x-0 top-0 h-2.5" />
       <div aria-hidden="true" className="xmas-alliance-bar absolute inset-x-0 bottom-0 h-2.5" />
@@ -127,6 +129,10 @@ export function XmasVoucher() {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           {/* ——— Le chèque (visuel 3D) ——— */}
           <div className="relative mx-auto w-full max-w-md lg:mx-0">
+            {/* Révélation au défilement (une fois) — Reveal ENVELOPPE le
+                bloc flottant : ni l'animation voucher-float ni le tilt 3D
+                ne partagent d'élément avec la transform de révélation. */}
+            <Reveal>
             <div className="voucher-float" style={{ transformStyle: "preserve-3d" }}>
               <div
                 ref={tiltRef}
@@ -220,6 +226,7 @@ export function XmasVoucher() {
                 />
               </div>
             </div>
+            </Reveal>
           </div>
 
           {/* ——— Contenu + formulaire e-mail ——— */}

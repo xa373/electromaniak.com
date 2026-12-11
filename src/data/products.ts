@@ -58,7 +58,9 @@ export interface Product {
 }
 
 /* ————————————————————————————————————————————————
-   THÈMES DE SECTIONS (obsidienne alternée, produits incrustés)
+   THÈMES DE SECTIONS (obsidienne alternée, voiles translucides)
+   Fonds à alpha 0.72 (≥ 0.6) : lisibilité AA du texte #F2EFE8
+   conservée, et la scène ambiante (AmbientScene, z-0) transparaît.
 ———————————————————————————————————————————————— */
 
 export type ThemeKey =
@@ -70,7 +72,8 @@ export type ThemeKey =
   | "SILHOUET";
 
 export interface SectionTheme {
-  /** Fond CSS complet (dégradé) */
+  /** Fond CSS du voile de section — TRANSLUCIDE (alpha ≥ 0.6) pour laisser
+   *  transparaître la scène ambiante fixe peinte derrière la page. */
   bg: string;
   kicker: string;
   title: string;
@@ -85,7 +88,7 @@ export interface SectionTheme {
 
 export const themes: Record<ThemeKey, SectionTheme> = {
   PEARL: {
-    bg: "#0B0C0F",
+    bg: "rgba(11, 12, 15, 0.72)",
     kicker: "#E8323C",
     title: "#F2EFE8",
     body: "rgba(242,239,232,0.66)",
@@ -94,7 +97,7 @@ export const themes: Record<ThemeKey, SectionTheme> = {
     dark: true,
   },
   CARBONE: {
-    bg: "#101114",
+    bg: "rgba(16, 17, 20, 0.72)",
     kicker: "#E8323C",
     title: "#F2EFE8",
     body: "rgba(242,239,232,0.66)",
@@ -103,7 +106,7 @@ export const themes: Record<ThemeKey, SectionTheme> = {
     dark: true,
   },
   NEON: {
-    bg: "#0B0C0F",
+    bg: "rgba(11, 12, 15, 0.72)",
     kicker: "#E8323C",
     title: "#F2EFE8",
     body: "rgba(242,239,232,0.66)",
@@ -112,7 +115,7 @@ export const themes: Record<ThemeKey, SectionTheme> = {
     dark: true,
   },
   STEEL: {
-    bg: "#101114",
+    bg: "rgba(16, 17, 20, 0.72)",
     kicker: "#E8323C",
     title: "#F2EFE8",
     body: "rgba(242,239,232,0.66)",
@@ -121,7 +124,7 @@ export const themes: Record<ThemeKey, SectionTheme> = {
     dark: true,
   },
   VERRE: {
-    bg: "#0B0C0F",
+    bg: "rgba(11, 12, 15, 0.72)",
     kicker: "#E8323C",
     title: "#F2EFE8",
     body: "rgba(242,239,232,0.66)",
@@ -130,7 +133,7 @@ export const themes: Record<ThemeKey, SectionTheme> = {
     dark: true,
   },
   SILHOUET: {
-    bg: "#101114",
+    bg: "rgba(16, 17, 20, 0.72)",
     kicker: "#E8323C",
     title: "#F2EFE8",
     body: "rgba(242,239,232,0.66)",

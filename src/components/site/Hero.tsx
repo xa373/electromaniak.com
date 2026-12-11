@@ -13,6 +13,7 @@ import { Armchair, ArrowRight, Monitor, Sofa, Zap } from "lucide-react";
 import { productsBySlug } from "@/data/products";
 import { heroEvents, heroNews } from "@/data/content";
 import { site } from "@/data/site";
+import { ChristmasBaubles } from "@/components/site/ChristmasBaubles";
 import { usePointerParallax } from "@/hooks/use-pointer-parallax";
 
 /**
@@ -133,6 +134,14 @@ function DesktopStage({ yBg, yFront }: DesktopStageProps) {
           />
         </div>
       </motion.div>
+
+      {/* Guirlande 3D — pendue au bord HAUT de la vitrine, au-dessus de la
+          photographie (plan 0, enseigne comprise) mais SOUS les reflets de
+          vitre, la vignette, le grain et le contenu commercial (plan 3) :
+          elle ne couvre jamais le H1, les prix ni les CTA. mobile={false} :
+          ce stage est déjà `hidden md:block` — la maquette mobile officielle,
+          dense, ne reçoit pas la guirlande. Décor pur : pointer-events-none. */}
+      <ChristmasBaubles mobile={false} />
 
       {/* Plan 2 — reflets de vitre */}
       <motion.div className="absolute inset-0" style={{ y: yFront }}>
@@ -510,7 +519,7 @@ export function Hero() {
       </motion.div>
 
       {/* ——— Bandeau bas — livraison + actualité ——— */}
-      <div className="border-t border-white/10 bg-[#0E0F12]">
+      <div className="border-t border-white/10 bg-[#0E0F12]/80">
         <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-4 px-4 py-4 sm:px-6 md:grid-cols-[1fr_1fr_1.4fr]">
           {heroEvents.map((ev) => (
             <div key={ev.title} className="flex items-start gap-3">
